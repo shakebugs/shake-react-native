@@ -131,6 +131,36 @@ class ShakeModule(private val reactContext: ReactApplicationContext) :
         }
     }
 
+    override fun isCrashReportingEnabled(): Boolean {
+        return Shake.isCrashReportingEnabled()
+    }
+
+    override fun setCrashReportingEnabled(enabled: Boolean) {
+        reactContext.runOnUiQueueThread {
+            Shake.setCrashReportingEnabled(enabled)
+        }
+    }
+
+    override fun isAskForCrashDescription(): Boolean {
+        return Shake.isAskForCrashDescription()
+    }
+
+    override fun setAskForCrashDescription(enabled: Boolean) {
+        reactContext.runOnUiQueueThread {
+            Shake.setAskForCrashDescription(enabled)
+        }
+    }
+
+    /**
+     * Runs on the calling JS thread and returns, the crash that follows can terminate the app,
+     * so there must be no hop to another thread.
+     */
+    override fun handleExternalCrash(crashMap: ReadableMap): Boolean {
+        val crash = mapper.mapToExternalCrash(crashMap) ?: return false
+        Shake.handleExternalCrash(crash)
+        return true
+    }
+
     override fun isEnableBlackBox(): Boolean {
         return Shake.getReportConfiguration().isEnableBlackBox
     }

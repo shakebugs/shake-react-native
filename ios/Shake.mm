@@ -107,6 +107,53 @@ RCT_EXPORT_MODULE()
     return [NSNumber numberWithBool:SHKShake.configuration.isUserFeedbackEnabled];
 }
 
+- (void)setCrashReportingEnabled:(BOOL)enabled {
+    SHKShake.configuration.isCrashReportingEnabled = enabled;
+}
+
+- (NSNumber *)isCrashReportingEnabled {
+    return [NSNumber numberWithBool:SHKShake.configuration.isCrashReportingEnabled];
+}
+
+- (void)setAskForCrashDescription:(BOOL)enabled {
+    SHKShake.configuration.isAskForCrashDescriptionEnabled = enabled;
+}
+
+- (NSNumber *)isAskForCrashDescription {
+    return [NSNumber numberWithBool:SHKShake.configuration.isAskForCrashDescriptionEnabled];
+}
+
+// Synchronous on purpose, the crash that follows can terminate the app.
+- (NSNumber *)handleExternalCrash:(JS::NativeShake::ExternalCrash &)nativeCrash {
+    NSString *type = nativeCrash.type();
+    if (type == nil) {
+        return @NO;
+    }
+
+    facebook::react::LazyVector<JS::NativeShake::ExternalCrashFrame> nativeFrames = nativeCrash.frames();
+    NSMutableArray<NSDictionary *> *frames = [NSMutableArray array];
+
+    for (int i = 0; i < nativeFrames.size(); i++) {
+        JS::NativeShake::ExternalCrashFrame frame = nativeFrames.at(i);
+        [frames addObject:@{
+            @"file": frame.file() ?: @"",
+            @"line": frame.line() ?: @"",
+            @"method": frame.method() ?: @"",
+            @"is_application": @(frame.isApplication())
+        }];
+    }
+
+    [SHKShake handleExternalCrashOfType:type
+                                message:nativeCrash.message()
+                                 frames:frames
+                          rawStackTrace:nativeCrash.rawStackTrace()
+                                  fatal:nativeCrash.fatal()
+                              clusterID:nativeCrash.clusterId()
+                   processWillTerminate:nativeCrash.processWillTerminate()];
+
+    return @YES;
+}
+
 - (void)setEnableActivityHistory:(BOOL)enableActivityHistory {
     SHKShake.configuration.isActivityHistoryEnabled = enableActivityHistory;
 }

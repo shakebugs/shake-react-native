@@ -40,6 +40,18 @@ export interface Spec extends TurboModule {
 
   setInvokeShakeOnScreenshot(enabled: boolean): void;
 
+  isCrashReportingEnabled(): boolean;
+
+  setCrashReportingEnabled(enabled: boolean): void;
+
+  isAskForCrashDescription(): boolean;
+
+  setAskForCrashDescription(enabled: boolean): void;
+
+  // Returns a value on purpose, a method without one runs asynchronously and
+  // would lose the race against the crash that terminates the app.
+  handleExternalCrash(crash: ExternalCrash): boolean;
+
   getDefaultScreen(): ShakeScreen;
 
   setDefaultScreen(shakeScreen: ShakeScreen): void;
@@ -196,6 +208,23 @@ interface ShakeReportConfiguration {
   screenshot: boolean;
   video: boolean;
   showReportSentMessage: boolean;
+}
+
+interface ExternalCrashFrame {
+  file: string;
+  line: string;
+  method: string;
+  isApplication: boolean;
+}
+
+interface ExternalCrash {
+  type: string;
+  message: string;
+  frames: ExternalCrashFrame[];
+  rawStackTrace: string | null;
+  fatal: boolean;
+  clusterId: string | null;
+  processWillTerminate: boolean;
 }
 
 interface NetworkRequest {

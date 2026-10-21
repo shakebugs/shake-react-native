@@ -32,7 +32,8 @@
     "react-native": "0.86.0",
     "react-native-device-info": "^14.0.1",
     "react-native-fs": ">=2.20.0",
-    "react-native-push-notification": "^8.1.1"
+    "react-native-push-notification": "^8.1.1",
+    "react-native-safe-area-context": "^5.10.1"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

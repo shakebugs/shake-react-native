@@ -6,6 +6,7 @@ import ShakeScreen from './models/ShakeScreen';
 import NetworkTracker from './modules/NetworkTracker';
 import NotificationTracker from './modules/NotificationTracker';
 import MessagesTracker from './modules/MessagesTracker';
+import CrashTracker from './modules/CrashTracker';
 import NotificationEvent from './models/NotificationEvent';
 import NetworkRequest from './models/NetworkRequest';
 import NetworkRequestBuilder from './builders/NetworkRequestBuilder';
@@ -41,6 +42,7 @@ class Shake {
   static messagesTracker = new MessagesTracker(shake);
   static homeActionsTracker = new HomeActionsTracker();
   static shakeCallbacks = new ShakeCallbacks();
+  static crashTracker = new CrashTracker(shake);
 
   /**
    * Starts Shake SDK.
@@ -49,6 +51,7 @@ class Shake {
    */
   static async start(apiKey: string) {
     await shake.start(apiKey);
+    this.crashTracker.install();
     this.notificationTracker.setEnabled(true);
     this.homeActionsTracker.setEnabled(true);
     this.shakeCallbacks.startListening();
@@ -79,6 +82,53 @@ class Shake {
    */
   static setUserFeedbackEnabled(enabled: boolean) {
     shake.setUserFeedbackEnabled(enabled);
+  }
+
+  /**
+   * Checks if crash reporting is enabled.
+   *
+   * @returns {boolean} true if enabled, otherwise false
+   */
+  static isCrashReportingEnabled(): boolean {
+    return shake.isCrashReportingEnabled();
+  }
+
+  /**
+   * Enables or disables crash reporting.
+   *
+   * @param {boolean} enabled true if enabled, otherwise false
+   */
+  static setCrashReportingEnabled(enabled: boolean) {
+    shake.setCrashReportingEnabled(enabled);
+  }
+
+  /**
+   * Checks if user is asked to describe a crash.
+   *
+   * @returns {boolean} true if enabled, otherwise false
+   */
+  static isAskForCrashDescription(): boolean {
+    return shake.isAskForCrashDescription();
+  }
+
+  /**
+   * Enables or disables asking the user to describe a crash.
+   *
+   * @param {boolean} enabled true if enabled, otherwise false
+   */
+  static setAskForCrashDescription(enabled: boolean) {
+    shake.setAskForCrashDescription(enabled);
+  }
+
+  /**
+   * Reports an error that was handled, as a non fatal crash.
+   * Uncaught errors are reported automatically.
+   *
+   * @param {unknown} error caught error
+   * @param {string | null} clusterId groups crashes on the dashboard
+   */
+  static handleError(error: unknown, clusterId: string | null = null) {
+    this.crashTracker.reportNonFatal(error, clusterId);
   }
 
   /**

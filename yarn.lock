@@ -6276,6 +6276,7 @@ __metadata:
     react-native-device-info: ^14.0.1
     react-native-fs: ">=2.20.0"
     react-native-push-notification: ^8.1.1
+    react-native-safe-area-context: ^5.10.1
     react-test-renderer: 19.2.3
   languageName: unknown
   linkType: soft
@@ -10569,6 +10570,16 @@ __metadata:
     "@react-native-community/push-notification-ios": ^1.10.1
     react-native: ">=0.33"
   checksum: bd13034d3c7eaeb7f7a1600b17546b3d17338eabc1457130b4408db8abfa24c12da68eadf5cf30ae6ae6eefaabef5adccdea755caf20628d122228a8b53a5d12
+  languageName: node
+  linkType: hard
+
+"react-native-safe-area-context@npm:^5.10.1":
+  version: 5.10.1
+  resolution: "react-native-safe-area-context@npm:5.10.1"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 8e7869418995581c58ac27bb6eb89230863b01b77f90a2545fd3e57f4cb244173e1b87f0b46971624e0eccc1ccd7ca4d6982ffead78c8e5a0ce378ae1d497f22
   languageName: node
   linkType: hard
 
