@@ -13,4 +13,5 @@ export interface ExternalCrash {
   fatal: boolean;
   clusterId: string | null;
   processWillTerminate: boolean;
+  threadName: string | null;
 }

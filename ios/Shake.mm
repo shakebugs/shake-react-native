@@ -149,7 +149,9 @@ RCT_EXPORT_MODULE()
                           rawStackTrace:nativeCrash.rawStackTrace()
                                   fatal:nativeCrash.fatal()
                               clusterID:nativeCrash.clusterId()
-                   processWillTerminate:nativeCrash.processWillTerminate()];
+                   processWillTerminate:nativeCrash.processWillTerminate()
+                           binaryImages:nil
+                             threadName:nativeCrash.threadName()];
 
     return @YES;
 }

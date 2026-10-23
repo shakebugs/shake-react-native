@@ -1,6 +1,9 @@
 import type { ExternalCrash } from '../models/ExternalCrash';
 import { parseStackTrace } from './StackTraceParser';
 
+// JavaScript runs on its own thread, not on the main thread of the app.
+const JAVASCRIPT_THREAD_NAME = 'JavaScript';
+
 /**
  * Builds the crash the native SDK expects out of whatever was thrown.
  * Anything can be thrown in JavaScript, a string or a plain object for example.
@@ -26,6 +29,7 @@ export function buildExternalCrash(
     fatal,
     clusterId,
     processWillTerminate: fatal && processWillTerminate,
+    threadName: JAVASCRIPT_THREAD_NAME,
   };
 }
 

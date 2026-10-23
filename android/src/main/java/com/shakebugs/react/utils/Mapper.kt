@@ -553,7 +553,9 @@ class Mapper(private val context: Context) {
                 data.getString("rawStackTrace"),
                 data.getBoolean("fatal"),
                 data.getString("clusterId"),
-                data.getBoolean("processWillTerminate")
+                data.getBoolean("processWillTerminate"),
+                null,
+                data.getString("threadName")
             )
         } catch (e: Exception) {
             Logger.e("Failed to parse external crash.", e)

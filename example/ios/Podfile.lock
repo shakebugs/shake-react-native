@@ -1490,7 +1490,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
-    - Shake-Staging (~> 18.2.0-rc.1664)
+    - Shake-Staging (~> 18.2.0-rc.1668)
     - Yoga
   - React-NativeModulesApple (0.86.0):
     - hermes-engine
@@ -1911,7 +1911,7 @@ PODS:
     - Yoga
   - RNFS (2.20.0):
     - React-Core
-  - Shake-Staging (18.2.0-rc.1664)
+  - Shake-Staging (18.2.0-rc.1668)
   - Yoga (0.0.0)
 
 DEPENDENCIES:
@@ -2228,7 +2228,7 @@ SPEC CHECKSUMS:
   React-microtasksnativemodule: b8bf6f9f7363c42dabacd510f73432248b28078a
   React-mutationobservernativemodule: 654a565d30cc8d2ba4f72212f26660e34364caf4
   react-native-safe-area-context: 304fcc55b3ae685eb612e819f826e1eb4d2b1fdf
-  react-native-shake: 0b80d8c877268cf48b32350eb910fbe156376675
+  react-native-shake: 1ed09f09f6cc65defcbb616e3fb5436f9a95c0b0
   React-NativeModulesApple: 6f8a4b47b7561c796094a6b03ab570c63fb98548
   React-networking: 2fbe0ada4dd67c2c65656d5429f71a96df5eaa02
   React-oscompat: e3c95718adca6d0e7ca9e5b01a04d057f4aa8f72
@@ -2269,7 +2269,7 @@ SPEC CHECKSUMS:
   RNFBApp: fb7f711cbcd95385a6d889c8c22967b1e7e72308
   RNFBMessaging: a7322a4753f9b1c47dff7b6c09ec4d83bdab89c3
   RNFS: 89de7d7f4c0f6bafa05343c578f61118c8282ed8
-  Shake-Staging: cb93531a23928c98d86de716f19eee1ce0fe597e
+  Shake-Staging: 01bc3344721965ba6d2ea003bd85b424c1fda357
   Yoga: 71f77118b5e2c14b171b0ca128056f33b5b9598c
 
 PODFILE CHECKSUM: 7eb92cdf5318543c643caf9187a8b9a29df53015
