@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import type { View } from 'react-native';
 import Shake, {
     LogLevel,
@@ -48,7 +48,7 @@ const useMainScreen = () => {
     const [askForCrashDescription, setAskForCrashDescription] = useState(false);
     const [crashOnRender, setCrashOnRender] = useState(false);
 
-    const privateView = useRef<View | null>(null);
+    const privateView = useRef<ComponentRef<typeof View>>(null);
 
     //const networkTester = useMemo(() => new FetchNetworkTester(), []);
     const networkTester = useMemo(() => new AxiosNetworkTester(), []);

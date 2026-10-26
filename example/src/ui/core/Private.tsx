@@ -1,8 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
-import type { MutableRefObject } from 'react';
+import type { ComponentRef, RefObject } from 'react';
 
 interface PrivateProps {
-  customRef: MutableRefObject<View | null>;
+  customRef: RefObject<ComponentRef<typeof View> | null>;
 }
 
 const Private = (props: PrivateProps) => {
