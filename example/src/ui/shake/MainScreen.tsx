@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Shake, {
   LogLevel,
@@ -51,7 +51,7 @@ const MainScreen = () => {
     useState(false);
   const [screenshotIncluded, setScreenshotIncluded] = useState(false);
 
-  let privateView = useRef<View | null>(null);
+  let privateView = useRef<ComponentRef<typeof View>>(null);
 
   //const networkTester = new FetchNetworkTester();
   const networkTester = new AxiosNetworkTester();

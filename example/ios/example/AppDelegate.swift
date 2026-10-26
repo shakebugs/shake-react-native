@@ -1,7 +1,4 @@
 import UIKit
-import React
-import React_RCTAppDelegate
-import ReactAppDependencyProvider
 import FirebaseCore
 import UserNotifications
 
@@ -12,10 +9,17 @@ import UserNotifications
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-  var window: UIWindow?
-
-  var reactNativeDelegate: ReactNativeDelegate?
-  var reactNativeFactory: RCTReactNativeFactory?
+  // The window is owned by SceneDelegate, but some SDKs still read
+  // `UIApplication.shared.delegate.window` and crash if it's not implemented.
+  var window: UIWindow? {
+    get {
+      UIApplication.shared.connectedScenes
+        .compactMap { ($0 as? UIWindowScene)?.delegate as? UIWindowSceneDelegate }
+        .compactMap { $0.window ?? nil }
+        .first
+    }
+    set {}
+  }
 
   func application(
     _ application: UIApplication,
@@ -24,21 +28,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     UNUserNotificationCenter.current().delegate = self
     application.registerForRemoteNotifications()
     FirebaseApp.configure()
-
-    let delegate = ReactNativeDelegate()
-    let factory = RCTReactNativeFactory(delegate: delegate)
-    delegate.dependencyProvider = RCTAppDependencyProvider()
-
-    reactNativeDelegate = delegate
-    reactNativeFactory = factory
-
-    window = UIWindow(frame: UIScreen.main.bounds)
-
-    factory.startReactNative(
-      withModuleName: "example",
-      in: window,
-      launchOptions: launchOptions
-    )
 
     return true
   }
@@ -82,19 +71,5 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     }
 
     completionHandler([.alert, .sound])
-  }
-}
-
-class ReactNativeDelegate: RCTDefaultReactNativeFactoryDelegate {
-  override func sourceURL(for bridge: RCTBridge) -> URL? {
-    self.bundleURL()
-  }
-
-  override func bundleURL() -> URL? {
-#if DEBUG
-    RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: "index")
-#else
-    Bundle.main.url(forResource: "main", withExtension: "jsbundle")
-#endif
   }
 }

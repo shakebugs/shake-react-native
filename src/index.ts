@@ -28,7 +28,6 @@ import ChatNotification from './models/ChatNotification';
 import { mapToShakeScreen } from './utils/Mappers';
 import HomeActionsTracker from './modules/HomeActionsTracker';
 import ShakeCallbacks from './modules/ShakeCallbacks';
-import type * as React from 'react';
 
 const shake = require('./NativeShake').default;
 
@@ -457,13 +456,9 @@ class Shake {
    * @param {React.MutableRefObject} viewRef view reference
    */
   static addPrivateView(
-    viewRef:
-      | null
-      | number
-      | React.Component<any, any>
-      | React.ComponentClass<any>
+    viewRef: Parameters<typeof findNodeHandle>[0] | null
   ) {
-    const nativeTag: null | number = findNodeHandle(viewRef);
+    const nativeTag = findNodeHandle(viewRef);
     if (nativeTag != null) {
       shake.addPrivateView(nativeTag);
     }
@@ -475,13 +470,9 @@ class Shake {
    * @param {React.MutableRefObject} viewRef view reference
    */
   static removePrivateView(
-    viewRef:
-      | null
-      | number
-      | React.Component<any, any>
-      | React.ComponentClass<any>
+    viewRef: Parameters<typeof findNodeHandle>[0] | null
   ) {
-    const nativeTag: null | number = findNodeHandle(viewRef);
+    const nativeTag = findNodeHandle(viewRef);
     if (nativeTag != null) {
       shake.removePrivateView(nativeTag);
     }
