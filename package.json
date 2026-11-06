@@ -5,15 +5,22 @@
   "description": "Shake SDK wrapper",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
+  "bin": {
+    "shake-upload-symbols": "./bin/upload-symbols.js"
+  },
   "exports": {
     ".": {
       "source": "./src/index.ts",
       "types": "./lib/typescript/src/index.d.ts",
       "default": "./lib/module/index.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./app.plugin.js": "./app.plugin.js"
   },
   "files": [
+    "bin",
+    "plugin",
+    "app.plugin.js",
     "src",
     "lib",
     "android",
@@ -89,8 +96,14 @@
     "typescript": "^5.8.3"
   },
   "peerDependencies": {
+    "expo": "*",
     "react": "*",
     "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "expo": {
+      "optional": true
+    }
   },
   "workspaces": [
     "example"

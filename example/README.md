@@ -104,9 +104,15 @@ eas env:set --name SHAKE_API_KEY_ANDROID --value <key> --environment production 
 eas env:set --name SHAKE_API_KEY_IOS --value <key> --environment production --visibility sensitive
 ```
 
-Options: `["@shakebugs/react-native-shake", { "failBuildOnError": true }]` fails the build when an upload fails (default: only a message), and `"uploadDebugFiles": false` keeps only the source map setting of the iOS phase.
+Options, for example `["@shakebugs/react-native-shake", { "failBuildOnError": true }]`:
 
-A failed upload never fails the build unless `failBuildOnError` is set. If the bundle phase of the app already sets `SOURCEMAP_FILE`, the plugin leaves it and prints a warning: set it to `$SRCROOT/build/sourcemaps/main.jsbundle.map`.
+| Option | |
+| --- | --- |
+| `failBuildOnError` | `true` fails the build when an upload fails. Default `false`: only a message is printed. |
+| `uploadDebugFiles` | `false` keeps only the source map setting of the iOS phase and adds no upload. |
+| `iosSourceMapPath` | Where the iOS bundle phase writes the source map and the upload reads it from. Default `$SRCROOT/build/sourcemaps/main.jsbundle.map`. It may use build settings like `$SRCROOT`. |
+
+If the bundle phase of the app already sets `SOURCEMAP_FILE`, the plugin leaves it. Pass the same path as `iosSourceMapPath`, otherwise the plugin prints a warning and the upload finds no source map at its default path.
 
 #### Local build
 
