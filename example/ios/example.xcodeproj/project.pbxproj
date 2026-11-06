@@ -326,7 +326,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\n\n# The release build writes the final Hermes source map here, next to the app and never inside it.\nexport SOURCEMAP_FILE=\"$CONFIGURATION_BUILD_DIR/sourcemaps/main.jsbundle.map\"\nmkdir -p \"$(dirname \"$SOURCEMAP_FILE\")\"\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
+			shellScript = "set -e\n\n# The release build writes the final Hermes source map here, next to the app and never inside it.\nexport SOURCEMAP_FILE=\"$SRCROOT/build/sourcemaps/main.jsbundle.map\"\nmkdir -p \"$(dirname \"$SOURCEMAP_FILE\")\"\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
 		};
 		20E58233445F30F0EF2CF212 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
