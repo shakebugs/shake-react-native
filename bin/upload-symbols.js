@@ -1,20 +1,22 @@
 #!/usr/bin/env node
 'use strict';
 
-// Uploads the debug files of a release build to Shake, so crash reports of the app can be symbolicated.
+// Uploads debug files to Shake by hand, so crash reports of the app can be symbolicated. It uploads what you give it,
+// it does not look for files or read versions from your build.
 //
-//   npx shake-upload-symbols --os android --app-id com.example.app
-//   npx shake-upload-symbols --os ios --app-id com.example.app
+//   npx shake-upload-symbols --os android --app-id com.example.app --version-name 1.2.0 --version-code 4 \
+//       --sourcemap path/to/index.android.bundle.map --mapping path/to/mapping.txt
+//   npx shake-upload-symbols --os ios --app-id com.example.app --version-name 1.2.0 --version-code 4 \
+//       --sourcemap path/to/main.jsbundle.map --dsym path/to/MyApp.app.dSYM
 //
-// Run it from the root of the React Native project after the release build. It sends the source map of the
-// JavaScript bundle together with the native debug files: the R8 mapping on Android, the dSYM on iOS.
+// Release builds can upload these files themselves: see scripts/upload-debug-files-android.gradle and
+// scripts/upload-debug-files-ios.sh, which run this command with the values of the build.
 
 /* eslint-disable no-bitwise -- zip and crc32 are bit operations */
 const { Buffer } = require('node:buffer');
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
-const { execFileSync } = require('node:child_process');
 
 const LOG_PREFIX = 'SHAKE_SCRIPT:';
 const ENDPOINT_PATH = '/api/2.0/crash_reporting/app_debug_file';
@@ -22,36 +24,23 @@ const DEFAULT_ENDPOINT_URL = 'https://api.shakebugs.com';
 const PLATFORM = 'ReactNative';
 
 const USAGE = `
-Uploads the JavaScript source map and the native debug files of a release build to Shake.
+Uploads the JavaScript source map and the native debug files of a build to Shake.
 
-Usage: npx shake-upload-symbols --os <android|ios> --app-id <id> [options]
+Usage: npx shake-upload-symbols --os <android|ios> --app-id <id> --version-name <name> --version-code <code> [files]
 
   --os <android|ios>        Platform of the build. Required.
   --app-id <id>             Application id (Android) or bundle identifier (iOS). Required.
+  --version-name <name>     Version name of the build. Required.
+  --version-code <code>     Version code (Android) or build number (iOS) of the build. Required.
   --api-key <key>           Api key of the React Native app for that platform. Defaults to the SHAKE_API_KEY
                             environment variable. Without a key nothing is uploaded.
-  --version-name <name>     Default: read from the build output.
-  --version-code <code>     Version code (Android) or build number (iOS). Default: read from the build output.
-  --sourcemap <file>        Source map of the bundle. Default: the one the build wrote (see below).
-  --bundle-name <name>      Name of the bundle the app loads, when it is not the name of the source map file.
-  --project-dir <dir>       Root of the React Native project. Default: the current directory.
   --endpoint-url <url>      Default: ${DEFAULT_ENDPOINT_URL}.
   -h, --help                Shows this help.
 
-Android:
-  --variant <name>          Build variant, for example stagingRelease. Default: the only non-debug variant with a
-                            source map in android/app/build/generated/sourcemaps/react.
-  --mapping <file>          R8 mapping.txt. Default: android/app/build/outputs/mapping/<variant>/mapping.txt, if any.
-
-iOS:
-  --archive <path>          The .xcarchive. Default: the only one directly in ios/build.
-  --dsym <dir>              Folder with the .dSYM bundles (or one .dSYM). Default: dSYMs of the archive.
-                            With --dsym no archive is needed (for example after run-ios): pass --version-name
-                            and --version-code too, and every dSYM in the folder is uploaded.
-  --all-dsyms               Upload every dSYM of the archive, not only the one of the app.
-  The source map exists only if SOURCEMAP_FILE is set in the "Bundle React Native code and images" build phase,
-  for example to $SRCROOT/build/sourcemaps/main.jsbundle.map. Default: ios/build/sourcemaps, else the only
-  main.jsbundle.map found in ios/build.
+Files (pass at least one):
+  --sourcemap <file>        Source map of the JavaScript bundle.
+  --mapping <file>          Android: R8 mapping.txt.
+  --dsym <path>             iOS: a folder with .dSYM bundles, or one .dSYM. Every dSYM in the folder is uploaded.
 
 The upload is opt-in. Apps that turn crash reporting off with Shake.setCrashReportingEnabled(false) should not run it.
 `;
@@ -63,15 +52,11 @@ const VALUE_OPTIONS = new Set([
     'version-name',
     'version-code',
     'sourcemap',
-    'bundle-name',
-    'project-dir',
     'endpoint-url',
-    'variant',
     'mapping',
-    'archive',
     'dsym',
 ]);
-const FLAG_OPTIONS = new Set(['help', 'all-dsyms']);
+const FLAG_OPTIONS = new Set(['help']);
 
 class UsageError extends Error {}
 class UploadError extends Error {}
@@ -110,34 +95,27 @@ async function main(argv) {
             return 0;
         }
 
-        const projectDir = path.resolve(options['project-dir'] ?? '.');
-        const build =
-            options.os === 'android'
-                ? collectAndroid(options, projectDir)
-                : collectIos(options, projectDir);
-
         const identity = {
             appId,
-            versionName: nonEmpty(options['version-name']) ?? build.versionName,
-            versionCode: nonEmpty(options['version-code']) ?? build.versionCode,
+            versionName: nonEmpty(options['version-name']),
+            versionCode: nonEmpty(options['version-code']),
         };
-        const missing = Object.entries({
-            '--version-name': identity.versionName,
-            '--version-code': identity.versionCode,
-        })
-            .filter(([, value]) => !value)
+        const missing = [
+            ['--version-name', identity.versionName],
+            ['--version-code', identity.versionCode],
+        ]
+            .filter(([, value]) => value === null)
             .map(([flag]) => flag);
         if (missing.length > 0) {
-            throw new UsageError(
-                `could not read ${missing.join(', ')} from the build output, pass ${missing.length > 1 ? 'them' : 'it'}.`
-            );
+            throw new UsageError(`${missing.join(' and ')} required.`);
         }
 
+        const entries = collectFiles(options);
         console.log(
-            `${LOG_PREFIX} uploading ${build.entries.length} file(s) ` +
+            `${LOG_PREFIX} uploading ${entries.length} file(s) ` +
                 `(version ${identity.versionName}, build ${identity.versionCode}, app ${identity.appId})`
         );
-        const archive = zip(build.entries);
+        const archive = zip(entries);
         const endpoint = `${options['endpoint-url'] ?? DEFAULT_ENDPOINT_URL}${ENDPOINT_PATH}`;
         await upload(endpoint, apiKey, options.os, identity, archive);
         console.log(`${LOG_PREFIX} debug files uploaded successfully.`);
@@ -193,160 +171,59 @@ function nonEmpty(value) {
         : null;
 }
 
-// Every collect function returns { entries: [{ name, data }], versionName, versionCode }.
+// The files of the archive: [{ name, data }].
+function collectFiles(options) {
+    if (options.mapping && options.os !== 'android') {
+        throw new UsageError('--mapping is for Android only.');
+    }
+    if (options.dsym && options.os !== 'ios') {
+        throw new UsageError('--dsym is for iOS only.');
+    }
 
-function collectAndroid(options, projectDir) {
-    const appDir = path.join(projectDir, 'android', 'app');
-    const sourcemapsDir = path.join(
-        appDir,
-        'build',
-        'generated',
-        'sourcemaps',
-        'react'
-    );
-
-    const variant = options.variant ?? pickAndroidVariant(sourcemapsDir);
-    const sourcemap =
-        options.sourcemap ?? findSingleMap(path.join(sourcemapsDir, variant));
-
-    const entries = [sourceMapEntry(sourcemap, options['bundle-name'])];
-
-    const mappingFile =
-        options.mapping ??
-        path.join(
-            appDir,
-            'build',
-            'outputs',
-            'mapping',
-            variant,
-            'mapping.txt'
-        );
-    if (fs.existsSync(mappingFile)) {
+    const entries = [];
+    if (options.sourcemap) {
+        entries.push(sourceMapEntry(options.sourcemap));
+    }
+    if (options.mapping) {
+        if (!fs.existsSync(options.mapping)) {
+            throw new UploadError(
+                `mapping file ${options.mapping} does not exist.`
+            );
+        }
         entries.push({
             name: 'mapping.txt',
-            data: fs.readFileSync(mappingFile),
+            data: fs.readFileSync(options.mapping),
         });
-    } else if (options.mapping) {
-        throw new UploadError(`mapping file ${mappingFile} does not exist.`);
     }
-
-    // The merged manifest of the variant is written by every build type (APK and AAB).
-    return { entries, ...readManifestVersion(appDir, variant) };
+    if (options.dsym) {
+        entries.push(...dsymEntries(options.dsym));
+    }
+    if (entries.length === 0) {
+        throw new UsageError(
+            `nothing to upload, pass ${options.os === 'android' ? '--sourcemap and --mapping' : '--sourcemap and --dsym'}.`
+        );
+    }
+    return entries;
 }
 
-// `android:versionName` and `android:versionCode` of <manifest> in the merged manifest of the variant.
-function readManifestVersion(appDir, variant) {
-    const manifests = path.join(
-        appDir,
-        'build',
-        'intermediates',
-        'merged_manifests',
-        variant
-    );
-    for (const file of walk(manifests, 3)) {
-        if (path.basename(file) !== 'AndroidManifest.xml') continue;
-        const manifest = /<manifest\b[^>]*>/.exec(
-            fs.readFileSync(file, 'utf8')
-        )?.[0];
-        const versionName = /android:versionName="([^"]*)"/.exec(manifest)?.[1];
-        const versionCode = /android:versionCode="(\d+)"/.exec(manifest)?.[1];
-        if (versionName && versionCode) return { versionName, versionCode };
+// Every file of every .dSYM bundle, keeping the `Name.dSYM/...` layout.
+function dsymEntries(root) {
+    if (!fs.existsSync(root)) {
+        throw new UploadError(`dSYM path ${root} does not exist.`);
     }
-    return {};
-}
-
-function pickAndroidVariant(sourcemapsDir) {
-    if (!fs.existsSync(sourcemapsDir)) {
-        throw new UploadError(
-            `no source maps in ${sourcemapsDir}. Build the release variant first or pass --sourcemap and --variant.`
-        );
-    }
-    const variants = fs
-        .readdirSync(sourcemapsDir, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory() && !/debug$/i.test(entry.name))
-        .map((entry) => entry.name)
-        .filter((name) =>
-            listFiles(path.join(sourcemapsDir, name)).some((f) =>
-                f.endsWith('.map')
-            )
-        );
-    if (variants.length !== 1) {
-        throw new UploadError(
-            variants.length === 0
-                ? `no release source map found in ${sourcemapsDir}. Build the release variant first or pass --variant.`
-                : `more than one variant found (${variants.join(', ')}), pass --variant <name>.`
-        );
-    }
-    return variants[0];
-}
-
-function collectIos(options, projectDir) {
-    const iosDir = path.join(projectDir, 'ios');
-    const iosBuildDir = path.join(iosDir, 'build');
-
-    // ios/build only, next to the source map: build with `-archivePath build/App.xcarchive` from ios/. Anything else needs --archive.
-    let archive = options.archive ?? null;
-    // With --dsym and both version flags the archive is not needed, so an old one in ios/build is not picked up either.
-    const identityGiven =
-        options.dsym &&
-        nonEmpty(options['version-name']) &&
-        nonEmpty(options['version-code']);
-    if (archive === null && !identityGiven) {
-        try {
-            archive = findSingle(
-                [[iosBuildDir, 1]],
-                isXcarchive,
-                '.xcarchive',
-                '--archive'
-            );
-        } catch (error) {
-            // `run-ios` and `xcodebuild build` leave no archive. With --dsym the version comes from the flags instead.
-            if (!(error instanceof UploadError) || !options.dsym) throw error;
-        }
-    }
-    const properties = archive ? readArchiveProperties(archive) : {};
-
-    // ios/build/sourcemaps is where the "Bundle React Native code and images" phase is told to write it. Only if it is
-    // not there, search ios/build (older builds wrote it next to the products, which can leave several copies).
-    const sourcemapsDir = path.join(iosBuildDir, 'sourcemaps');
-    const sourcemap =
-        options.sourcemap ??
-        (listFiles(sourcemapsDir).some((name) => name.endsWith('.map'))
-            ? findSingleMap(sourcemapsDir)
-            : findSingle(
-                  [[iosBuildDir, 8]],
-                  (name) => name.endsWith('.jsbundle.map'),
-                  'source map',
-                  '--sourcemap',
-                  true
-              ));
-    const entries = [sourceMapEntry(sourcemap, options['bundle-name'])];
-
-    const dsymRoot = options.dsym ?? path.join(archive, 'dSYMs');
-    // Without an archive the name of the app is unknown, so every dSYM in --dsym is uploaded. Pass one .dSYM to limit it.
-    if (!fs.existsSync(dsymRoot)) {
-        throw new UploadError(`dSYM folder ${dsymRoot} does not exist.`);
-    }
-    // The frameworks of an archive can be hundreds of megabytes. Native crashes of the app are resolved with its own dSYM.
-    const appName = properties.applicationPath
-        ? path.basename(properties.applicationPath)
-        : null;
-    let bundles = listDsymBundles(dsymRoot);
-    if (!options['all-dsyms'] && appName) {
-        const own = bundles.filter(
-            (bundle) => path.basename(bundle) === `${appName}.dSYM`
-        );
-        if (own.length > 0) {
-            bundles = own;
-        } else {
-            console.warn(
-                `${LOG_PREFIX} ${appName}.dSYM not found, uploading every dSYM.`
-            );
-        }
-    }
+    const bundles = root.endsWith('.dSYM')
+        ? [root]
+        : fs
+              .readdirSync(root, { withFileTypes: true })
+              .filter(
+                  (entry) => entry.isDirectory() && entry.name.endsWith('.dSYM')
+              )
+              .map((entry) => path.join(root, entry.name))
+              .sort();
     if (bundles.length === 0) {
-        throw new UploadError(`no .dSYM bundles in ${dsymRoot}.`);
+        throw new UploadError(`no .dSYM bundles in ${root}.`);
     }
+    const entries = [];
     for (const bundle of bundles) {
         const base = path.dirname(bundle);
         for (const file of [...walk(bundle, 32)].sort()) {
@@ -356,62 +233,15 @@ function collectIos(options, projectDir) {
             });
         }
     }
-
-    return {
-        entries,
-        versionName: properties.versionName,
-        versionCode: properties.versionCode,
-    };
+    return entries;
 }
 
-function isXcarchive(name) {
-    return name.endsWith('.xcarchive');
-}
-
-// `Info.plist` of an archive: ApplicationProperties holds the bundle id and the version of the app.
-function readArchiveProperties(archive) {
-    const plist = path.join(archive, 'Info.plist');
-    if (!fs.existsSync(plist)) {
-        throw new UploadError(
-            `${archive} is not an .xcarchive (no Info.plist).`
-        );
-    }
-    try {
-        // -extract, not -convert: the plist has a CreationDate (a date), which cannot be converted to JSON as a whole.
-        const json = execFileSync(
-            'plutil',
-            ['-extract', 'ApplicationProperties', 'json', '-o', '-', plist],
-            {
-                encoding: 'utf8',
-            }
-        );
-        const application = JSON.parse(json) ?? {};
-        return {
-            versionName: application.CFBundleShortVersionString,
-            versionCode: application.CFBundleVersion,
-            applicationPath: application.ApplicationPath,
-        };
-    } catch {
-        // plutil exists only on macOS, which is where an iOS archive is made. The values can be passed as flags.
-        return {};
-    }
-}
-
-function listDsymBundles(root) {
-    if (root.endsWith('.dSYM')) return [root];
-    return fs
-        .readdirSync(root, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory() && entry.name.endsWith('.dSYM'))
-        .map((entry) => path.join(root, entry.name))
-        .sort();
-}
-
-function sourceMapEntry(sourcemap, bundleName) {
+function sourceMapEntry(sourcemap) {
     if (!fs.existsSync(sourcemap)) {
         throw new UploadError(`source map ${sourcemap} does not exist.`);
     }
-    // The backend finds the map by the bundle name that crash frames carry, which is the file name without ".map".
-    const name = bundleName ? `${bundleName}.map` : path.basename(sourcemap);
+    // The backend matches the map by the app, the version name and the version code, so the file name is kept as it is.
+    const name = path.basename(sourcemap);
     if (!name.endsWith('.map')) {
         throw new UploadError(
             `${sourcemap} is not a source map (a .map file is expected).`
@@ -419,69 +249,6 @@ function sourceMapEntry(sourcemap, bundleName) {
     }
     return { name, data: fs.readFileSync(sourcemap) };
 }
-
-function findSingleMap(dir) {
-    const maps = listFiles(dir).filter((file) => file.endsWith('.map'));
-    if (maps.length !== 1) {
-        throw new UploadError(
-            maps.length === 0
-                ? `no source map in ${dir}. Build the release variant first or pass --sourcemap.`
-                : `more than one source map in ${dir}, pass --sourcemap <file>.`
-        );
-    }
-    return path.join(dir, maps[0]);
-}
-
-function listFiles(dir) {
-    return fs.existsSync(dir)
-        ? fs
-              .readdirSync(dir, { withFileTypes: true })
-              .filter((e) => e.isFile())
-              .map((e) => e.name)
-        : [];
-}
-
-// Files (or, for an .xcarchive, directories) below `root` whose name matches.
-function findSingle(roots, matches, what, flag, filesOnly = false) {
-    const found = new Set();
-    const visit = (dir, level, depth) => {
-        if (level > depth || !fs.existsSync(dir)) return;
-        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-            const full = path.join(dir, entry.name);
-            if (
-                matches(entry.name) &&
-                (filesOnly ? entry.isFile() : entry.isDirectory())
-            ) {
-                found.add(full);
-            } else if (
-                entry.isDirectory() &&
-                !SKIPPED_DIRECTORIES.has(entry.name)
-            ) {
-                visit(full, level + 1, depth);
-            }
-        }
-    };
-    for (const [root, depth] of roots) {
-        visit(root, 0, depth);
-    }
-
-    if (found.size !== 1) {
-        throw new UploadError(
-            found.size === 0
-                ? `no ${what} found in ${roots.map(([root]) => root).join(', ')}, pass ${flag} <path>.`
-                : `more than one ${what} found (${[...found].join(', ')}), pass ${flag} <path>.`
-        );
-    }
-    return [...found][0];
-}
-
-// Large Xcode folders that never hold what is looked for.
-const SKIPPED_DIRECTORIES = new Set([
-    'Index.noindex',
-    'ModuleCache.noindex',
-    'CompilationCache.noindex',
-    'SourcePackages',
-]);
 
 function* walk(dir, depth) {
     if (depth < 0 || !fs.existsSync(dir)) return;

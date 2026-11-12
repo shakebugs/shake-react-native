@@ -1,10 +1,14 @@
 'use strict';
 
+const path = require('path');
 const { withAppBuildGradle } = require('./config-plugins');
+const { relativeToPackageFile } = require('./paths');
 
 const BEGIN =
     '// @generated begin shake-debug-files (Shake config plugin, do not edit)';
 const END = '// @generated end shake-debug-files';
+// The Gradle script of this package that does the upload, the same one an app without Expo applies by hand.
+const GRADLE_SCRIPT = 'scripts/upload-debug-files-android.gradle';
 
 function withShakeAndroid(config, options) {
     if (!options.uploadDebugFiles) return config;
@@ -18,7 +22,9 @@ function withShakeAndroid(config, options) {
         cfg.modResults.contents = setBlock(
             cfg.modResults.contents,
             uploadBlock({
-                defaultAppId: cfg.android?.package ?? '',
+                scriptPath: relativeScriptPath(
+                    path.join(cfg.modRequest.platformProjectRoot, 'app')
+                ),
                 failBuildOnError: options.failBuildOnError,
             })
         );
@@ -38,46 +44,22 @@ function setBlock(contents, block) {
     return `${base.replace(/\n*$/, '\n')}\n${block}`;
 }
 
+// Relative to the app module, like the paths of the React Native template, so the project does not depend on this machine.
+function relativeScriptPath(appDir) {
+    return relativeToPackageFile(appDir, GRADLE_SCRIPT);
+}
+
 function groovyQuote(value) {
     return `'${String(value).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 }
 
-// A task per release variant, run after its bundle/assemble task: by then the source map, the R8 mapping and the
-// merged manifest (with the version of this build) exist. It runs the CLI of the SDK.
-function uploadBlock({ defaultAppId, failBuildOnError }) {
+// The script registers a task per non-debug variant, run after its bundle/assemble task: by then the source map, the R8
+// mapping and the merged manifest (with the version of this build) exist.
+function uploadBlock({ scriptPath, failBuildOnError }) {
     return [
         BEGIN,
-        'androidComponents {',
-        '    onVariants(selector().all()) { variant ->',
-        "        if (variant.buildType == 'debug') return",
-        '        def variantName = variant.name',
-        '        def taskSuffix = variantName.substring(0, 1).toUpperCase() + variantName.substring(1)',
-        '        def upload = tasks.register("shakeUploadDebugFiles${taskSuffix}", Exec) {',
-        "            group = 'shake'",
-        '            description = "Uploads the source map and the native debug files of ${variantName} to Shake."',
-        `            ignoreExitValue = ${failBuildOnError ? 'false' : 'true'}`,
-        '            workingDir = rootProject.projectDir.parentFile',
-        '            doFirst {',
-        "                def node = System.getenv('NODE_BINARY') ?: 'node'",
-        "                def sdkPackage = [node, '-p', \"require.resolve('@shakebugs/react-native-shake/package.json')\"].execute(null, workingDir).text.trim()",
-        '                if (!sdkPackage) {',
-        "                    logger.warn('SHAKE_SCRIPT: @shakebugs/react-native-shake was not found, debug files are not uploaded.')",
-        '                    throw new org.gradle.api.tasks.StopExecutionException()',
-        '                }',
-        `                def appId = System.getenv('SHAKE_APP_ID_ANDROID') ?: ${groovyQuote(defaultAppId)}`,
-        "                def args = [new File(sdkPackage).parent + '/bin/upload-symbols.js', '--os', 'android', '--app-id', appId,",
-        "                            '--variant', variantName, '--project-dir', workingDir.absolutePath]",
-        "                if (System.getenv('SHAKE_ENDPOINT_URL')) args += ['--endpoint-url', System.getenv('SHAKE_ENDPOINT_URL')]",
-        "                def apiKey = System.getenv('SHAKE_API_KEY_ANDROID')",
-        "                if (apiKey) environment('SHAKE_API_KEY', apiKey)",
-        '                commandLine([node] + args)',
-        '            }',
-        '        }',
-        '        tasks.matching { it.name == "assemble${taskSuffix}" || it.name == "bundle${taskSuffix}" }.configureEach {',
-        '            finalizedBy(upload)',
-        '        }',
-        '    }',
-        '}',
+        ...(failBuildOnError ? ['ext.shakeFailBuildOnError = true'] : []),
+        `apply from: ${groovyQuote(scriptPath)}`,
         END,
         '',
     ].join('\n');

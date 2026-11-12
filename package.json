@@ -20,6 +20,7 @@
   "files": [
     "bin",
     "plugin",
+    "scripts",
     "app.plugin.js",
     "src",
     "lib",

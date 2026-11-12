@@ -1,6 +1,7 @@
 'use strict';
 
 const { withXcodeProject } = require('./config-plugins');
+const { relativeToPackageFile } = require('./paths');
 
 const BUNDLE_PHASE = 'Bundle React Native code and images';
 const UPLOAD_PHASE = 'Upload Shake debug files';
@@ -8,6 +9,8 @@ const PLUGIN_MARKER = '# Added by the Shake config plugin';
 // Where the bundle phase writes the final Hermes source map, and where the upload phase reads it from.
 // The option iosSourceMapPath changes it, it is a shell string and may use build settings such as $SRCROOT.
 const DEFAULT_SOURCEMAP_FILE = '$SRCROOT/build/sourcemaps/main.jsbundle.map';
+// The build phase script of this package that does the upload, the same one an app without Expo runs by hand.
+const XCODE_SCRIPT = 'scripts/upload-debug-files-ios.sh';
 
 function withShakeIos(config, options) {
     return withXcodeProject(config, (cfg) => {
@@ -19,7 +22,9 @@ function withShakeIos(config, options) {
             setUploadPhase(
                 project,
                 uploadScript({
-                    defaultAppId: cfg.ios?.bundleIdentifier ?? '',
+                    scriptPath: relativeScriptPath(
+                        cfg.modRequest.platformProjectRoot
+                    ),
                     failBuildOnError: options.failBuildOnError,
                     sourceMapPath,
                 })
@@ -93,70 +98,23 @@ function setUploadPhase(project, script) {
     buildPhase.alwaysOutOfDate = 1;
 }
 
-function shellQuote(value) {
-    return `'${String(value).replace(/'/g, `'\\''`)}'`;
+// Relative to $SRCROOT (the ios folder), so the project does not depend on this machine.
+function relativeScriptPath(iosDir) {
+    return relativeToPackageFile(iosDir, XCODE_SCRIPT);
 }
 
+// The script reads the Xcode build settings of the phase, so the phase only says where the source map is.
 function uploadScript({
-    defaultAppId,
+    scriptPath,
     failBuildOnError,
     sourceMapPath = DEFAULT_SOURCEMAP_FILE,
 }) {
     return [
         '# Added by the Shake config plugin. Uploads the dSYM and the source map of an archive build to Shake.',
         '# Does nothing for other builds, or without SHAKE_API_KEY_IOS (or SHAKE_API_KEY) in the environment.',
-        'if [ "$ACTION" != "install" ]; then',
-        '  exit 0',
-        'fi',
-        '',
-        'if [[ -f "$PODS_ROOT/../.xcode.env" ]]; then',
-        '  source "$PODS_ROOT/../.xcode.env"',
-        'fi',
-        'if [[ -f "$PODS_ROOT/../.xcode.env.local" ]]; then',
-        '  source "$PODS_ROOT/../.xcode.env.local"',
-        'fi',
-        'NODE="${NODE_BINARY:-node}"',
-        '',
-        `DEFAULT_APP_ID=${shellQuote(defaultAppId)}`,
-        'APP_ID="${SHAKE_APP_ID_IOS:-$DEFAULT_APP_ID}"',
-        'API_KEY="${SHAKE_API_KEY_IOS:-$SHAKE_API_KEY}"',
-        'if [ -z "$API_KEY" ]; then',
-        '  echo "SHAKE_SCRIPT: SHAKE_API_KEY_IOS is not set, debug files are not uploaded."',
-        '  exit 0',
-        'fi',
-        'if [ -z "$APP_ID" ]; then',
-        '  echo "SHAKE_SCRIPT: SHAKE_APP_ID_IOS is not set, debug files are not uploaded."',
-        '  exit 0',
-        'fi',
-        '',
-        `SOURCEMAP="${sourceMapPath}"`,
-        'DSYM="$DWARF_DSYM_FOLDER_PATH/$DWARF_DSYM_FILE_NAME"',
-        'if [ ! -f "$SOURCEMAP" ] || [ ! -d "$DSYM" ]; then',
-        '  echo "SHAKE_SCRIPT: source map ($SOURCEMAP) or dSYM ($DSYM) not found, debug files are not uploaded."',
-        '  exit 0',
-        'fi',
-        '',
-        '# The version of the app as it is in this build (Expo and EAS set it in the project, EAS also bumps the build number).',
-        'INFO_PLIST="$TARGET_BUILD_DIR/$INFOPLIST_PATH"',
-        'VERSION_NAME=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$INFO_PLIST" 2>/dev/null || echo "$MARKETING_VERSION")',
-        'VERSION_CODE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$INFO_PLIST" 2>/dev/null || echo "$CURRENT_PROJECT_VERSION")',
-        '',
-        'SDK_DIR=$(cd "$SRCROOT/.." && "$NODE" -p "require(\'path\').dirname(require.resolve(\'@shakebugs/react-native-shake/package.json\'))")',
-        'if [ ! -f "$SDK_DIR/bin/upload-symbols.js" ]; then',
-        '  echo "SHAKE_SCRIPT: @shakebugs/react-native-shake was not found, debug files are not uploaded."',
-        '  exit 0',
-        'fi',
-        '',
-        'set -- --os ios --app-id "$APP_ID" --sourcemap "$SOURCEMAP" --dsym "$DSYM" --version-name "$VERSION_NAME" --version-code "$VERSION_CODE"',
-        'if [ -n "$SHAKE_ENDPOINT_URL" ]; then',
-        '  set -- "$@" --endpoint-url "$SHAKE_ENDPOINT_URL"',
-        'fi',
-        'SHAKE_API_KEY="$API_KEY" "$NODE" "$SDK_DIR/bin/upload-symbols.js" "$@"',
-        'STATUS=$?',
-        'if [ "$STATUS" -ne 0 ]; then',
-        '  echo "SHAKE_SCRIPT: upload failed (exit code $STATUS)."',
-        failBuildOnError ? '  exit "$STATUS"' : '  exit 0',
-        'fi',
+        `export SHAKE_SOURCEMAP_FILE="${sourceMapPath}"`,
+        ...(failBuildOnError ? ['export SHAKE_FAIL_BUILD_ON_ERROR=1'] : []),
+        `/bin/sh "$SRCROOT/${scriptPath}"`,
         '',
     ].join('\n');
 }

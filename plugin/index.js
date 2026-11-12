@@ -13,7 +13,8 @@ const pkg = require('../package.json');
 //                     $SRCROOT/build/sourcemaps/main.jsbundle.map. Set it to the SOURCEMAP_FILE the app already uses.
 //
 // The application id and the api key of each platform are read when the build runs (never written into the project):
-//   SHAKE_APP_ID_ANDROID / SHAKE_APP_ID_IOS   default: android.package / ios.bundleIdentifier of the app config
+//   SHAKE_APP_ID_ANDROID / SHAKE_APP_ID_IOS   default: the application id / bundle identifier of the build
+//                                             (android.package / ios.bundleIdentifier of the app config)
 //   SHAKE_API_KEY_ANDROID / SHAKE_API_KEY_IOS the api key of the React Native app for that platform
 //   SHAKE_ENDPOINT_URL                        only to test against another backend
 function withShake(config, props = {}) {
