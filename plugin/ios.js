@@ -110,8 +110,8 @@ function uploadScript({
     sourceMapPath = DEFAULT_SOURCEMAP_FILE,
 }) {
     return [
-        '# Added by the Shake config plugin. Uploads the dSYM and the source map of an archive build to Shake.',
-        '# Does nothing for other builds, or without SHAKE_API_KEY_IOS (or SHAKE_API_KEY) in the environment.',
+        '# Added by the Shake config plugin. Uploads the dSYM and the source map of a build to Shake, after every build that creates them.',
+        '# Does nothing without SHAKE_API_KEY_IOS (or SHAKE_API_KEY) in the environment.',
         `export SHAKE_SOURCEMAP_FILE="${sourceMapPath}"`,
         ...(failBuildOnError ? ['export SHAKE_FAIL_BUILD_ON_ERROR=1'] : []),
         `/bin/sh "$SRCROOT/${scriptPath}"`,

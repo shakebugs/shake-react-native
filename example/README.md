@@ -30,11 +30,11 @@ Without a key nothing is uploaded.
 ### Upload during the build (recommended)
 
 The build uploads the files itself, with the application id and the version of that build. The Android app of this example
-applies `scripts/upload-debug-files-android.gradle` at the end of `android/app/build.gradle`, so every release variant
-(`stagingRelease`, ...) uploads after `assemble<Variant>` / `bundle<Variant>` when `SHAKE_API_KEY_ANDROID` is set.
+applies `scripts/upload-debug-files-android.gradle` at the end of `android/app/build.gradle`, so every variant
+(`stagingRelease`, ...) uploads the files its build creates after `assemble<Variant>` / `package<Variant>` / `bundle<Variant>` when `SHAKE_API_KEY_ANDROID` is set.
 For iOS add a last Run Script build phase that runs `/bin/sh "$SRCROOT/../../scripts/upload-debug-files-ios.sh"`
 (in an app: `$SRCROOT/../node_modules/@shakebugs/react-native-shake/scripts/upload-debug-files-ios.sh`), with the Input File
-`$(DWARF_DSYM_FOLDER_PATH)/$(DWARF_DSYM_FILE_NAME)/Contents/Resources/DWARF/$(EXECUTABLE_NAME)`. It uploads after archive builds when
+`$(DWARF_DSYM_FOLDER_PATH)/$(DWARF_DSYM_FILE_NAME)/Contents/Resources/DWARF/$(EXECUTABLE_NAME)`. It uploads after every build that creates the files (an archive, or a run from Xcode) when
 `SHAKE_API_KEY_IOS` is set. A failed upload only prints a message, `SHAKE_FAIL_BUILD_ON_ERROR=1` fails the build.
 `SHAKE_ENDPOINT_URL` points the upload to another backend, for example `https://api.stage.staging5h4k3.com`.
 The scripts explain their options at the top.
@@ -81,8 +81,8 @@ Add the plugin of the SDK to `app.json`:
 
 `expo prebuild` (EAS Build runs it) then changes the native projects:
 
-- iOS: the "Bundle React Native code and images" phase writes the source map to `ios/build/sourcemaps/main.jsbundle.map`, and a last build phase, "Upload Shake debug files", runs `scripts/upload-debug-files-ios.sh`, which uploads that map and the dSYM of the app after an archive build (`xcodebuild archive`, Xcode's Product > Archive, EAS Build). Other iOS builds are skipped.
-- Android: a task `shakeUploadDebugFiles<Variant>` is added for every variant that is not debug and runs after `assemble<Variant>` and `bundle<Variant>`. It runs `scripts/upload-debug-files-android.gradle`, the same script an app without Expo applies by hand. The R8 mapping is uploaded only if R8 is on (`android.enableProguardInReleaseBuilds` of `expo-build-properties`).
+- iOS: the "Bundle React Native code and images" phase writes the source map to `ios/build/sourcemaps/main.jsbundle.map`, and a last build phase, "Upload Shake debug files", runs `scripts/upload-debug-files-ios.sh`, which uploads that map and the dSYM of the app after every build that creates them (`xcodebuild archive`, Xcode's Product > Archive, EAS Build, or a run from Xcode). A debug build served by Metro has no source map, so only its dSYM is uploaded.
+- Android: a task `shakeUploadDebugFiles<Variant>` is added for every variant, debug included, and runs after `assemble<Variant>`, `package<Variant>` and `bundle<Variant>`. A debug variant uploads only if it creates a source map or an R8 mapping. It runs `scripts/upload-debug-files-android.gradle`, the same script an app without Expo applies by hand. The R8 mapping is uploaded only if R8 is on (`android.enableProguardInReleaseBuilds` of `expo-build-properties`).
 
 The upload runs inside the native build, so it does not depend on where EAS keeps the build files, and the version is the one of that build, also with `appVersionSource: "remote"` and `autoIncrement`. The ids and keys are read when the build runs and are never written into the project:
 
@@ -111,7 +111,7 @@ If the bundle phase of the app already sets `SOURCEMAP_FILE`, the plugin leaves 
 
 #### Local build
 
-`npx expo run:android --variant release` uploads after the build when the plugin is in the app config and `SHAKE_API_KEY_ANDROID` is set. A debug build uploads nothing.
+`npx expo run:android --variant release` uploads after the build when the plugin is in the app config and `SHAKE_API_KEY_ANDROID` is set. A debug build uploads only the files it creates, and a debug variant usually creates none.
 
 #### Without the plugin
 

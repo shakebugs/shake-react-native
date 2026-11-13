@@ -53,7 +53,7 @@ function groovyQuote(value) {
     return `'${String(value).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 }
 
-// The script registers a task per non-debug variant, run after its bundle/assemble task: by then the source map, the R8
+// The script registers a task per variant, run after its package/bundle/assemble task: by then the source map, the R8
 // mapping and the merged manifest (with the version of this build) exist.
 function uploadBlock({ scriptPath, failBuildOnError }) {
     return [

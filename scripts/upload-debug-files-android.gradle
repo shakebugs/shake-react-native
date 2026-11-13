@@ -1,5 +1,5 @@
-// Uploads the debug files of every non-debug variant of your Android app to Shake, after its bundle or assemble task:
-// the JavaScript source map and the R8 mapping file, if the build created one.
+// Uploads the debug files of your Android app to Shake after every build that creates them, after its package, bundle
+// or assemble task: the JavaScript source map and the R8 mapping file, if the build created them.
 //
 // Add this line at the end of android/app/build.gradle:
 //
@@ -7,8 +7,9 @@
 //
 // The upload needs the api key of your Android app in the SHAKE_API_KEY_ANDROID (or SHAKE_API_KEY) environment
 // variable. Without it the task does nothing. A failed upload only prints a message, set SHAKE_FAIL_BUILD_ON_ERROR=1
-// to fail the build instead. Other environment variables: SHAKE_APP_ID_ANDROID (default: the application id of the
-// variant), SHAKE_ENDPOINT_URL, NODE_BINARY.
+// to fail the build instead.
+// Other environment variables: SHAKE_APP_ID_ANDROID (default: the application id of the variant), SHAKE_ENDPOINT_URL,
+// NODE_BINARY.
 //
 // The task gives the files, the application id and the version of the variant to `upload-symbols.js` of this package,
 // the same command that you can run by hand (`npx shake-upload-symbols`).
@@ -22,12 +23,11 @@ def shakeFailBuildOnError = ['1', 'true'].contains(System.getenv('SHAKE_FAIL_BUI
 
 androidComponents {
     onVariants(selector().all()) { variant ->
-        // Debug builds have no source map, and neither have React Native's debugOptimized builds.
-        if (variant.buildType?.startsWith('debug')) return
         def variantName = variant.name
         def taskSuffix = variantName.substring(0, 1).toUpperCase() + variantName.substring(1)
         def variantAppId = variant.applicationId
         def variantOutput = variant.outputs.isEmpty() ? null : variant.outputs.first()
+        def isDebugType = variant.buildType?.startsWith('debug')
 
         def upload = tasks.register("shakeUploadDebugFiles${taskSuffix}", Exec) {
             group = 'shake'
@@ -35,6 +35,27 @@ androidComponents {
             ignoreExitValue = !shakeFailBuildOnError
             workingDir = rootProject.projectDir.parentFile
             doFirst {
+                // The source map the React Native Gradle plugin wrote for this variant. Debug builds have one only if
+                // they bundle the JavaScript (`debuggableVariants` of the react block does not list them).
+                def bundleTask = project.tasks.findByName("createBundle${taskSuffix}JsAndAssets")
+                def sourceMap = bundleTask == null ? null :
+                        new File(bundleTask.jsSourceMapsDir.get().asFile, bundleTask.bundleAssetName.get() + '.map')
+                // The R8 mapping, where the Android Gradle plugin writes it. It exists only when R8 ran.
+                def mapping = new File(project.layout.buildDirectory.get().asFile, "outputs/mapping/${variantName}/mapping.txt")
+                def hasSourceMap = sourceMap != null && sourceMap.exists()
+                if (!hasSourceMap && !mapping.exists()) {
+                    def message = "SHAKE_SCRIPT: no source map or mapping file found for ${variantName}, debug files are not uploaded."
+                    if (isDebugType) logger.info(message) else logger.warn(message)
+                    throw new StopExecutionException()
+                }
+
+                def apiKey = System.getenv('SHAKE_API_KEY_ANDROID') ?: System.getenv('SHAKE_API_KEY')
+                if (!apiKey) {
+                    def message = 'SHAKE_SCRIPT: no api key (SHAKE_API_KEY_ANDROID or SHAKE_API_KEY), debug files are not uploaded.'
+                    if (isDebugType) logger.info(message) else logger.warn(message)
+                    throw new StopExecutionException()
+                }
+
                 def node = System.getenv('NODE_BINARY') ?: 'node'
                 def uploader = shakeSdkDir == null ? null : new File(shakeSdkDir, 'bin/upload-symbols.js')
                 if (uploader == null || !uploader.exists()) {
@@ -50,30 +71,22 @@ androidComponents {
                     throw new StopExecutionException()
                 }
 
-                // The source map the React Native Gradle plugin wrote for this variant.
-                def bundleTask = project.tasks.findByName("createBundle${taskSuffix}JsAndAssets")
-                def sourceMap = bundleTask == null ? null :
-                        new File(bundleTask.jsSourceMapsDir.get().asFile, bundleTask.bundleAssetName.get() + '.map')
-                // The R8 mapping, where the Android Gradle plugin writes it. It exists only when R8 ran.
-                def mapping = new File(project.layout.buildDirectory.get().asFile, "outputs/mapping/${variantName}/mapping.txt")
+                def appId = System.getenv('SHAKE_APP_ID_ANDROID') ?: variantAppId.get()
 
                 def args = [uploader.absolutePath, '--os', 'android',
-                            '--app-id', System.getenv('SHAKE_APP_ID_ANDROID') ?: variantAppId.get(),
+                            '--app-id', appId,
                             '--version-name', versionName.toString(), '--version-code', versionCode.toString()]
-                def hasSourceMap = sourceMap != null && sourceMap.exists()
                 if (hasSourceMap) args += ['--sourcemap', sourceMap.absolutePath]
                 if (mapping.exists()) args += ['--mapping', mapping.absolutePath]
-                if (!hasSourceMap && !mapping.exists()) {
-                    logger.warn("SHAKE_SCRIPT: no source map or mapping file found for ${variantName}, debug files are not uploaded.")
-                    throw new StopExecutionException()
-                }
                 if (System.getenv('SHAKE_ENDPOINT_URL')) args += ['--endpoint-url', System.getenv('SHAKE_ENDPOINT_URL')]
-                def apiKey = System.getenv('SHAKE_API_KEY_ANDROID')
-                if (apiKey) environment('SHAKE_API_KEY', apiKey)
+                environment('SHAKE_API_KEY', apiKey)
                 commandLine([node] + args)
             }
         }
-        tasks.matching { it.name == "assemble${taskSuffix}" || it.name == "bundle${taskSuffix}" }.configureEach {
+        // package covers installing from the IDE, assemble and bundle cover the command line.
+        tasks.matching {
+            it.name == "assemble${taskSuffix}" || it.name == "package${taskSuffix}" || it.name == "bundle${taskSuffix}"
+        }.configureEach {
             finalizedBy(upload)
         }
     }
