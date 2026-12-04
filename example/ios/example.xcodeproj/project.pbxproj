@@ -17,6 +17,7 @@
 		9708C9047D0ED7D87D31C3DE /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 0E4D11F3CB8A902ADB12AFA9 /* PrivacyInfo.xcprivacy */; };
 		98B32628B0EB41388DA43CC1 /* HKGrotesk-SemiBold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 0AAF37C588304245AE30F947 /* HKGrotesk-SemiBold.otf */; };
 		C2E47B6FE9154CDFB4D3D672 /* Lexend-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 05528CF2BD0B4BA79169B8F7 /* Lexend-Bold.ttf */; };
+		E2898C7D25319E47DA6CD15A /* ShakeExampleNative.m in Sources */ = {isa = PBXBuildFile; fileRef = DE1B8D24B0C8114C9FF104A2 /* ShakeExampleNative.m */; };
 		EA306CE92705E55F00C98857 /* File.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA306CE82705E55F00C98857 /* File.swift */; };
 		EA3611B026FCCF3B009EA50C /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = EA3611AF26FCCF3B009EA50C /* LaunchScreen.storyboard */; };
 		EA8DD76329C8A3B600FE097A /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA8DD76229C8A3B600FE097A /* AppDelegate.swift */; };
@@ -53,6 +54,7 @@
 		ABD0F146BCB06DB7A0C4F0FC /* Pods-example.stagingrelease.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-example.stagingrelease.xcconfig"; path = "Target Support Files/Pods-example/Pods-example.stagingrelease.xcconfig"; sourceTree = "<group>"; };
 		AC4C2F9D2027314AB39194D5 /* Pods_example.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_example.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		B6A04BA951D946F7ACA994D3 /* logo.png */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = logo.png; path = ../src/assets/images/logo.png; sourceTree = "<group>"; };
+		DE1B8D24B0C8114C9FF104A2 /* ShakeExampleNative.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = ShakeExampleNative.m; path = example/ShakeExampleNative.m; sourceTree = "<group>"; };
 		E00A22DD20BE496093EC6617 /* HKGrotesk-Regular.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "HKGrotesk-Regular.otf"; path = "../src/assets/fonts/HKGrotesk-Regular.otf"; sourceTree = "<group>"; };
 		E53E33EA1AD4638A273AE1D0 /* Pods-example.productiondebug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-example.productiondebug.xcconfig"; path = "Target Support Files/Pods-example/Pods-example.productiondebug.xcconfig"; sourceTree = "<group>"; };
 		EA306CE72705E55E00C98857 /* example-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "example-Bridging-Header.h"; sourceTree = "<group>"; };
@@ -118,6 +120,7 @@
 				EA306CE82705E55F00C98857 /* File.swift */,
 				EA306CE72705E55E00C98857 /* example-Bridging-Header.h */,
 				0E4D11F3CB8A902ADB12AFA9 /* PrivacyInfo.xcprivacy */,
+				DE1B8D24B0C8114C9FF104A2 /* ShakeExampleNative.m */,
 			);
 			name = example;
 			sourceTree = "<group>";
@@ -466,6 +469,7 @@
 				EA8DD76329C8A3B600FE097A /* AppDelegate.swift in Sources */,
 				EA8DD76529C8A3B600FE097A /* SceneDelegate.swift in Sources */,
 				5148BD01ABCDEF0123456701 /* ShakeNotificationBridge.m in Sources */,
+				E2898C7D25319E47DA6CD15A /* ShakeExampleNative.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -50,6 +50,7 @@ class Shake {
    */
   static async start(apiKey: string) {
     await shake.start(apiKey);
+    shake.watchJavaScriptThread(__DEV__);
     this.crashTracker.install();
     this.notificationTracker.setEnabled(true);
     this.homeActionsTracker.setEnabled(true);
@@ -117,6 +118,69 @@ class Shake {
    */
   static setAskForCrashDescription(enabled: boolean) {
     shake.setAskForCrashDescription(enabled);
+  }
+
+  /**
+   * Checks if app freezes are reported: ANRs on Android and app hangs on iOS.
+   *
+   * @returns {boolean} true if enabled, otherwise false
+   */
+  static isAnrDetectionEnabled(): boolean {
+    return shake.isAnrDetectionEnabled();
+  }
+
+  /**
+   * Enables or disables reporting app freezes: ANRs on Android and app hangs on iOS.
+   * A freeze is the app's main thread or its JavaScript thread not responding for longer than
+   * the threshold. Enabled by default and independent from crash reporting.
+   *
+   * @param {boolean} enabled true if enabled, otherwise false
+   */
+  static setAnrDetectionEnabled(enabled: boolean) {
+    shake.setAnrDetectionEnabled(enabled);
+  }
+
+  /**
+   * Returns how long the app's main thread or JavaScript thread must not respond to be reported
+   * as a freeze.
+   *
+   * @returns {number} the threshold in milliseconds
+   */
+  static getAnrThresholdMs(): number {
+    return shake.getAnrThresholdMs();
+  }
+
+  /**
+   * Sets how long the app's main thread or JavaScript thread must not respond to be reported
+   * as a freeze. The default is 5000, the smallest value is 1000.
+   *
+   * @param {number} thresholdMs the threshold in milliseconds
+   */
+  static setAnrThresholdMs(thresholdMs: number) {
+    shake.setAnrThresholdMs(thresholdMs);
+  }
+
+  /**
+   * Checks if app freezes are reported also while a native debugger is attached.
+   *
+   * @returns {boolean} true if enabled, otherwise false
+   */
+  static isAnrDetectionWithDebuggerEnabled(): boolean {
+    return shake.isAnrDetectionWithDebuggerEnabled();
+  }
+
+  /**
+   * Enables or disables reporting app freezes also while a native debugger is attached.
+   * Disabled by default, because a breakpoint pauses the main thread and looks exactly like
+   * a freeze. Enable it to test freeze reports while debugging, and expect a report for every
+   * pause longer than the threshold. Crash detection stays off on iOS while a debugger is attached.
+   * In a development build (`__DEV__`), freezes of the JavaScript thread are reported only with this
+   * enabled too, because the JavaScript debugger can pause that thread at a breakpoint.
+   *
+   * @param {boolean} enabled true if enabled, otherwise false
+   */
+  static setAnrDetectionWithDebuggerEnabled(enabled: boolean) {
+    shake.setAnrDetectionWithDebuggerEnabled(enabled);
   }
 
   /**

@@ -10,6 +10,7 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.module.annotations.ReactModule
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
+import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.bridge.WritableNativeMap
 import com.shakebugs.react.utils.Constants
@@ -31,6 +32,7 @@ import com.shakebugs.shake.report.ShakeOpenListener
 import com.shakebugs.shake.report.ShakeReportData
 import com.shakebugs.shake.report.ShakeSubmitListener
 import com.shakebugs.shake.theme.ShakeTheme
+import java.util.concurrent.Executor
 
 @ReactModule(name = ShakeModule.NAME)
 class ShakeModule(private val reactContext: ReactApplicationContext) :
@@ -38,6 +40,9 @@ class ShakeModule(private val reactContext: ReactApplicationContext) :
 
     private val mapper: Mapper = Mapper(reactContext)
     private val emitter: Emitter = Emitter(reactContext)
+
+    /** Handle of the JavaScript thread watched by the native SDK, see [watchJavaScriptThread]. */
+    private var javaScriptThreadWatch: Any? = null
 
     override fun getName(): String {
         return NAME
@@ -148,6 +153,58 @@ class ShakeModule(private val reactContext: ReactApplicationContext) :
     override fun setAskForCrashDescription(enabled: Boolean) {
         reactContext.runOnUiQueueThread {
             Shake.setAskForCrashDescription(enabled)
+        }
+    }
+
+    override fun isAnrDetectionEnabled(): Boolean {
+        return Shake.isAnrDetectionEnabled()
+    }
+
+    override fun setAnrDetectionEnabled(enabled: Boolean) {
+        reactContext.runOnUiQueueThread {
+            Shake.setAnrDetectionEnabled(enabled)
+        }
+    }
+
+    override fun getAnrThresholdMs(): Double {
+        return Shake.getAnrThresholdMs().toDouble()
+    }
+
+    override fun setAnrThresholdMs(thresholdMs: Double) {
+        reactContext.runOnUiQueueThread {
+            Shake.setAnrThresholdMs(thresholdMs.toLong())
+        }
+    }
+
+    override fun isAnrDetectionWithDebuggerEnabled(): Boolean {
+        return Shake.isAnrDetectionWithDebuggerEnabled()
+    }
+
+    override fun setAnrDetectionWithDebuggerEnabled(enabled: Boolean) {
+        reactContext.runOnUiQueueThread {
+            Shake.setAnrDetectionWithDebuggerEnabled(enabled)
+        }
+    }
+
+    // Called on the main thread: the native SDK follows the app lifecycle, which may only be
+    // observed from there. Also keeps javaScriptThreadWatch on one thread.
+    override fun watchJavaScriptThread(isDevelopment: Boolean) {
+        UiThreadUtil.runOnUiThread {
+            ShakeReflection.stopWatchingExternalThread(javaScriptThreadWatch)
+            // Runs on the JavaScript thread once the work queued before it is done, so it waits
+            // while JavaScript code is busy.
+            val executor = Executor { task -> reactContext.runOnJSQueueThread(task) }
+            javaScriptThreadWatch =
+                ShakeReflection.startWatchingExternalThread(JAVASCRIPT_RUNTIME, executor, isDevelopment)
+        }
+    }
+
+    /** The JavaScript thread of this module is torn down, on a reload for example. */
+    override fun invalidate() {
+        super.invalidate()
+        UiThreadUtil.runOnUiThread {
+            ShakeReflection.stopWatchingExternalThread(javaScriptThreadWatch)
+            javaScriptThreadWatch = null
         }
     }
 
@@ -467,5 +524,8 @@ class ShakeModule(private val reactContext: ReactApplicationContext) :
 
     companion object {
         const val NAME = "Shake"
+
+        /** Shown in reports of a frozen JavaScript thread. */
+        private const val JAVASCRIPT_RUNTIME = "JavaScript"
     }
 }
