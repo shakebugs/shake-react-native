@@ -28,6 +28,9 @@ androidComponents {
         def variantAppId = variant.applicationId
         def variantOutput = variant.outputs.isEmpty() ? null : variant.outputs.first()
         def isDebugType = variant.buildType?.startsWith('debug')
+        // Only a variant that runs R8 writes a mapping file. Without this check an old mapping.txt, left in the build
+        // directory from a time R8 was on, would be uploaded with every build under the current version.
+        def runsR8 = variant.minifyEnabled
 
         def upload = tasks.register("shakeUploadDebugFiles${taskSuffix}", Exec) {
             group = 'shake'
@@ -40,10 +43,11 @@ androidComponents {
                 def bundleTask = project.tasks.findByName("createBundle${taskSuffix}JsAndAssets")
                 def sourceMap = bundleTask == null ? null :
                         new File(bundleTask.jsSourceMapsDir.get().asFile, bundleTask.bundleAssetName.get() + '.map')
-                // The R8 mapping, where the Android Gradle plugin writes it. It exists only when R8 ran.
+                // The R8 mapping, where the Android Gradle plugin writes it, if R8 runs for this variant.
                 def mapping = new File(project.layout.buildDirectory.get().asFile, "outputs/mapping/${variantName}/mapping.txt")
+                def hasMapping = runsR8 && mapping.exists()
                 def hasSourceMap = sourceMap != null && sourceMap.exists()
-                if (!hasSourceMap && !mapping.exists()) {
+                if (!hasSourceMap && !hasMapping) {
                     def message = "SHAKE_SCRIPT: no source map or mapping file found for ${variantName}, debug files are not uploaded."
                     if (isDebugType) logger.info(message) else logger.warn(message)
                     throw new StopExecutionException()
@@ -77,7 +81,7 @@ androidComponents {
                             '--app-id', appId,
                             '--version-name', versionName.toString(), '--version-code', versionCode.toString()]
                 if (hasSourceMap) args += ['--sourcemap', sourceMap.absolutePath]
-                if (mapping.exists()) args += ['--mapping', mapping.absolutePath]
+                if (hasMapping) args += ['--mapping', mapping.absolutePath]
                 if (System.getenv('SHAKE_ENDPOINT_URL')) args += ['--endpoint-url', System.getenv('SHAKE_ENDPOINT_URL')]
                 environment('SHAKE_API_KEY', apiKey)
                 commandLine([node] + args)
