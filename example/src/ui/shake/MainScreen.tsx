@@ -113,7 +113,7 @@ const MainScreen = () => {
                 />
                 <Option
                     enabled={screen.screenshotIncluded}
-                    title="Screenshot included"
+                    title="Feedback screenshot included"
                     onValueChanged={screen.toggleScreenshotIncluded}
                 />
                 <Title style={styles.title} text="Crash reporting" />
@@ -126,6 +126,16 @@ const MainScreen = () => {
                     enabled={screen.askForCrashDescription}
                     title="Ask for crash description"
                     onValueChanged={screen.toggleAskForCrashDescription}
+                />
+                <Option
+                    enabled={screen.crashScreenshotIncluded}
+                    title="Crash screenshot included"
+                    onValueChanged={screen.toggleCrashScreenshotIncluded}
+                />
+                <Option
+                    enabled={screen.crashVideoIncluded}
+                    title="Crash video included"
+                    onValueChanged={screen.toggleCrashVideoIncluded}
                 />
                 <Button
                     text="JS: handle error (non fatal)"

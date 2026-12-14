@@ -138,6 +138,22 @@ RCT_EXPORT_MODULE()
     return [NSNumber numberWithBool:SHKShake.configuration.isAskForCrashDescriptionEnabled];
 }
 
+- (void)setCrashScreenshotIncluded:(BOOL)enabled {
+    SHKShake.configuration.isCrashScreenshotIncluded = enabled;
+}
+
+- (NSNumber *)isCrashScreenshotIncluded {
+    return [NSNumber numberWithBool:SHKShake.configuration.isCrashScreenshotIncluded];
+}
+
+- (void)setCrashVideoIncluded:(BOOL)enabled {
+    SHKShake.configuration.isCrashVideoIncluded = enabled;
+}
+
+- (NSNumber *)isCrashVideoIncluded {
+    return [NSNumber numberWithBool:SHKShake.configuration.isCrashVideoIncluded];
+}
+
 - (void)setAnrDetectionEnabled:(BOOL)enabled {
     SHKShake.configuration.isAnrDetectionEnabled = enabled;
 }
@@ -236,12 +252,12 @@ RCT_EXPORT_MODULE()
     return [NSNumber numberWithBool:SHKShake.configuration.isInvokedByScreenshot];
 }
 
-- (void)setScreenshotIncluded:(BOOL)screenshotIncluded {
-    SHKShake.configuration.isScreenshotIncluded = screenshotIncluded;
+- (void)setFeedbackScreenshotIncluded:(BOOL)enabled {
+    SHKShake.configuration.isFeedbackScreenshotIncluded = enabled;
 }
 
-- (NSNumber *)isScreenshotIncluded {
-    return [NSNumber numberWithBool:SHKShake.configuration.isScreenshotIncluded];
+- (NSNumber *)isFeedbackScreenshotIncluded {
+    return [NSNumber numberWithBool:SHKShake.configuration.isFeedbackScreenshotIncluded];
 }
 
 - (NSDictionary *)getDefaultScreen {

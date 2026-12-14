@@ -48,6 +48,14 @@ export interface Spec extends TurboModule {
 
   setAskForCrashDescription(enabled: boolean): void;
 
+  isCrashScreenshotIncluded(): boolean;
+
+  setCrashScreenshotIncluded(enabled: boolean): void;
+
+  isCrashVideoIncluded(): boolean;
+
+  setCrashVideoIncluded(enabled: boolean): void;
+
   isAnrDetectionEnabled(): boolean;
 
   setAnrDetectionEnabled(enabled: boolean): void;
@@ -72,9 +80,9 @@ export interface Spec extends TurboModule {
 
   setDefaultScreen(shakeScreen: ShakeScreen): void;
 
-  isScreenshotIncluded(): boolean;
+  isFeedbackScreenshotIncluded(): boolean;
 
-  setScreenshotIncluded(enabled: boolean): void;
+  setFeedbackScreenshotIncluded(enabled: boolean): void;
 
   getShakingThreshold(): number;
 

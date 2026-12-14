@@ -156,6 +156,26 @@ class ShakeModule(private val reactContext: ReactApplicationContext) :
         }
     }
 
+    override fun isCrashScreenshotIncluded(): Boolean {
+        return Shake.isCrashScreenshotIncluded()
+    }
+
+    override fun setCrashScreenshotIncluded(enabled: Boolean) {
+        reactContext.runOnUiQueueThread {
+            Shake.setCrashScreenshotIncluded(enabled)
+        }
+    }
+
+    override fun isCrashVideoIncluded(): Boolean {
+        return Shake.isCrashVideoIncluded()
+    }
+
+    override fun setCrashVideoIncluded(enabled: Boolean) {
+        reactContext.runOnUiQueueThread {
+            Shake.setCrashVideoIncluded(enabled)
+        }
+    }
+
     override fun isAnrDetectionEnabled(): Boolean {
         return Shake.isAnrDetectionEnabled()
     }
@@ -279,13 +299,13 @@ class ShakeModule(private val reactContext: ReactApplicationContext) :
         }
     }
 
-    override fun isScreenshotIncluded(): Boolean {
-        return Shake.getReportConfiguration().isScreenshotIncluded
+    override fun isFeedbackScreenshotIncluded(): Boolean {
+        return Shake.getReportConfiguration().isFeedbackScreenshotIncluded
     }
 
-    override fun setScreenshotIncluded(isScreenshotIncluded: Boolean) {
+    override fun setFeedbackScreenshotIncluded(enabled: Boolean) {
         reactContext.runOnUiQueueThread {
-            Shake.getReportConfiguration().isScreenshotIncluded = isScreenshotIncluded
+            Shake.getReportConfiguration().isFeedbackScreenshotIncluded = enabled
         }
     }
 

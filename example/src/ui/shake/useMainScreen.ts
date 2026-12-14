@@ -46,6 +46,9 @@ const useMainScreen = () => {
     const [screenshotIncluded, setScreenshotIncluded] = useState(false);
     const [crashReportingEnabled, setCrashReportingEnabled] = useState(false);
     const [askForCrashDescription, setAskForCrashDescription] = useState(false);
+    const [crashScreenshotIncluded, setCrashScreenshotIncluded] =
+        useState(false);
+    const [crashVideoIncluded, setCrashVideoIncluded] = useState(false);
     const [anrDetectionEnabled, setAnrDetectionEnabled] = useState(false);
     const [
         anrDetectionWithDebuggerEnabled,
@@ -76,10 +79,12 @@ const useMainScreen = () => {
         setSensitiveDataRedactionEnabled(
             Shake.isSensitiveDataRedactionEnabled()
         );
-        setScreenshotIncluded(Shake.isScreenshotIncluded());
+        setScreenshotIncluded(Shake.isFeedbackScreenshotIncluded());
         setUserFeedbackEnabled(Shake.isUserFeedbackEnabled());
         setCrashReportingEnabled(Shake.isCrashReportingEnabled());
         setAskForCrashDescription(Shake.isAskForCrashDescription());
+        setCrashScreenshotIncluded(Shake.isCrashScreenshotIncluded());
+        setCrashVideoIncluded(Shake.isCrashVideoIncluded());
         setAnrDetectionEnabled(Shake.isAnrDetectionEnabled());
         setAnrDetectionWithDebuggerEnabled(
             Shake.isAnrDetectionWithDebuggerEnabled()
@@ -398,6 +403,8 @@ const useMainScreen = () => {
         screenshotIncluded,
         crashReportingEnabled,
         askForCrashDescription,
+        crashScreenshotIncluded,
+        crashVideoIncluded,
         anrDetectionEnabled,
         anrDetectionWithDebuggerEnabled,
         shortAnrThreshold,
@@ -453,7 +460,7 @@ const useMainScreen = () => {
         toggleScreenshotIncluded: toggle(
             screenshotIncluded,
             setScreenshotIncluded,
-            (value) => Shake.setScreenshotIncluded(value)
+            (value) => Shake.setFeedbackScreenshotIncluded(value)
         ),
         toggleCrashReporting: toggle(
             crashReportingEnabled,
@@ -464,6 +471,16 @@ const useMainScreen = () => {
             askForCrashDescription,
             setAskForCrashDescription,
             (value) => Shake.setAskForCrashDescription(value)
+        ),
+        toggleCrashScreenshotIncluded: toggle(
+            crashScreenshotIncluded,
+            setCrashScreenshotIncluded,
+            (value) => Shake.setCrashScreenshotIncluded(value)
+        ),
+        toggleCrashVideoIncluded: toggle(
+            crashVideoIncluded,
+            setCrashVideoIncluded,
+            (value) => Shake.setCrashVideoIncluded(value)
         ),
         toggleAnrDetection: toggle(
             anrDetectionEnabled,

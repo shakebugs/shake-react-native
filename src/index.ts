@@ -121,6 +121,47 @@ class Shake {
   }
 
   /**
+   * Checks if screenshot is captured with crash reports.
+   *
+   * @returns {boolean} true if included, otherwise false
+   */
+  static isCrashScreenshotIncluded(): boolean {
+    return shake.isCrashScreenshotIncluded();
+  }
+
+  /**
+   * Sets if screenshot is captured with fatal and non-fatal crash reports,
+   * JavaScript crashes included. ANR reports never include a screenshot.
+   * Has no effect on feedback, see {@link setFeedbackScreenshotIncluded}.
+   * Enabled by default.
+   *
+   * @param {boolean} enabled true if included, otherwise false
+   */
+  static setCrashScreenshotIncluded(enabled: boolean) {
+    shake.setCrashScreenshotIncluded(enabled);
+  }
+
+  /**
+   * Checks if the auto screen recording is attached to crash reports.
+   *
+   * @returns {boolean} true if included, otherwise false
+   */
+  static isCrashVideoIncluded(): boolean {
+    return shake.isCrashVideoIncluded();
+  }
+
+  /**
+   * Sets if the auto screen recording is attached to fatal and non-fatal crash reports,
+   * JavaScript crashes included. Only has an effect while auto video recording is enabled.
+   * ANR reports never include a video. Enabled by default.
+   *
+   * @param {boolean} enabled true if included, otherwise false
+   */
+  static setCrashVideoIncluded(enabled: boolean) {
+    shake.setCrashVideoIncluded(enabled);
+  }
+
+  /**
    * Checks if app freezes are reported: ANRs on Android and app hangs on iOS.
    *
    * @returns {boolean} true if enabled, otherwise false
@@ -304,21 +345,42 @@ class Shake {
   }
 
   /**
-   * Sets if screenshot is captured with report by default.
+   * Sets if screenshot is captured with feedback by default.
    *
+   * @deprecated Use {@link setFeedbackScreenshotIncluded}, which this calls.
    * @param {boolean} screenshotIncluded true if included, otherwise false
    */
   static setScreenshotIncluded(screenshotIncluded: boolean) {
-    shake.setScreenshotIncluded(screenshotIncluded);
+    Shake.setFeedbackScreenshotIncluded(screenshotIncluded);
   }
 
   /**
-   * Checks if screenshot is captured with report by default.
+   * Checks if screenshot is captured with feedback by default.
    *
+   * @deprecated Use {@link isFeedbackScreenshotIncluded}, which this calls.
    * @returns {boolean} true if included, otherwise false
    */
   static isScreenshotIncluded(): boolean {
-    return shake.isScreenshotIncluded();
+    return Shake.isFeedbackScreenshotIncluded();
+  }
+
+  /**
+   * Sets if screenshot is captured with feedback by default.
+   * Has no effect on crash reports, see {@link setCrashScreenshotIncluded}.
+   *
+   * @param {boolean} enabled true if included, otherwise false
+   */
+  static setFeedbackScreenshotIncluded(enabled: boolean) {
+    shake.setFeedbackScreenshotIncluded(enabled);
+  }
+
+  /**
+   * Checks if screenshot is captured with feedback by default.
+   *
+   * @returns {boolean} true if included, otherwise false
+   */
+  static isFeedbackScreenshotIncluded(): boolean {
+    return shake.isFeedbackScreenshotIncluded();
   }
 
   /**
