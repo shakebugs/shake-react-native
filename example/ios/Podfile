@@ -66,9 +66,16 @@ target 'example' do
     # on RN 0.86 (prebuilt React-Core) clang treats these as a hard error
     # (-Werror=non-modular-include-in-framework-module). Allow non-modular includes
     # inside framework modules so the Firebase pods compile.
+    #
+    # Some pods (GoogleUtilities, nanopb, RNDeviceInfo, ...) still declare iOS 9/12.
+    # Xcode 27 rejects deployment targets below 15.0, so raise them to the app's minimum.
     installer.pods_project.targets.each do |target|
       target.build_configurations.each do |config|
         config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
+        deployment_target = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if deployment_target && Gem::Version.new(deployment_target) < Gem::Version.new(min_ios_version_supported)
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
+        end
       end
     end
   end
