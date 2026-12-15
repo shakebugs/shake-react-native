@@ -81,13 +81,16 @@ GEM
       concurrent-ruby (~> 1.0)
     json (2.8.2)
     logger (1.6.1)
-    minitest (5.25.2)
+    minitest (6.1.0)
+      drb (~> 2.0)
+      prism (>= 1.5, < 3)
     molinillo (0.8.0)
     mutex_m (0.3.0)
     nanaimo (0.3.0)
     nap (1.1.0)
     netrc (0.11.0)
     nkf (0.2.0)
+    prism (2.3.0)
     public_suffix (4.0.7)
     rexml (3.3.9)
     ruby-macho (2.5.1)
@@ -118,7 +121,7 @@ DEPENDENCIES
   xcodeproj (< 1.26.0)
 
 RUBY VERSION
-   ruby 2.7.6p219
+  ruby 2.7.6p219
 
 BUNDLED WITH
-   2.1.4
+  4.1.0
