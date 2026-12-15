@@ -59,7 +59,7 @@ Staging, iOS (`--version-name` and `--version-code` are `CFBundleShortVersionStr
 SHAKE_API_KEY=<react-native-ios-staging-key> node ../bin/upload-symbols.js --os ios --app-id com.shakebugs.rn.example.rc \
   --version-name 18.0.0 --version-code 1 \
   --sourcemap ios/build/sourcemaps/main.jsbundle.map \
-  --dsym ios/build/example.xcarchive/dSYMs/Shake.app.dSYM \
+  --dsym ios/build/example.xcarchive/dSYMs/ShakeRN.app.dSYM \
   --endpoint-url https://api.stage.staging5h4k3.com
 ```
 
