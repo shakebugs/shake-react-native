@@ -84,6 +84,10 @@ export interface Spec extends TurboModule {
 
   setFeedbackScreenshotIncluded(enabled: boolean): void;
 
+  isFeedbackVideoIncluded(): boolean;
+
+  setFeedbackVideoIncluded(enabled: boolean): void;
+
   getShakingThreshold(): number;
 
   setShakingThreshold(threshold: number): void;

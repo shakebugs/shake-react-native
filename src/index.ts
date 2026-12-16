@@ -153,6 +153,7 @@ class Shake {
   /**
    * Sets if the auto screen recording is attached to fatal and non-fatal crash reports,
    * JavaScript crashes included. Only has an effect while auto video recording is enabled.
+   * Has no effect on feedback, see {@link setFeedbackVideoIncluded}.
    * ANR reports never include a video. Enabled by default.
    *
    * @param {boolean} enabled true if included, otherwise false
@@ -381,6 +382,27 @@ class Shake {
    */
   static isFeedbackScreenshotIncluded(): boolean {
     return shake.isFeedbackScreenshotIncluded();
+  }
+
+  /**
+   * Sets if the auto screen recording is attached to feedback.
+   * Only has an effect while auto video recording is enabled.
+   * Has no effect on crash reports, see {@link setCrashVideoIncluded}.
+   * Enabled by default.
+   *
+   * @param {boolean} enabled true if included, otherwise false
+   */
+  static setFeedbackVideoIncluded(enabled: boolean) {
+    shake.setFeedbackVideoIncluded(enabled);
+  }
+
+  /**
+   * Checks if the auto screen recording is attached to feedback.
+   *
+   * @returns {boolean} true if included, otherwise false
+   */
+  static isFeedbackVideoIncluded(): boolean {
+    return shake.isFeedbackVideoIncluded();
   }
 
   /**

@@ -44,6 +44,7 @@ const useMainScreen = () => {
     const [sensitiveDataRedactionEnabled, setSensitiveDataRedactionEnabled] =
         useState(false);
     const [screenshotIncluded, setScreenshotIncluded] = useState(false);
+    const [feedbackVideoIncluded, setFeedbackVideoIncluded] = useState(false);
     const [crashReportingEnabled, setCrashReportingEnabled] = useState(false);
     const [askForCrashDescription, setAskForCrashDescription] = useState(false);
     const [crashScreenshotIncluded, setCrashScreenshotIncluded] =
@@ -80,6 +81,7 @@ const useMainScreen = () => {
             Shake.isSensitiveDataRedactionEnabled()
         );
         setScreenshotIncluded(Shake.isFeedbackScreenshotIncluded());
+        setFeedbackVideoIncluded(Shake.isFeedbackVideoIncluded());
         setUserFeedbackEnabled(Shake.isUserFeedbackEnabled());
         setCrashReportingEnabled(Shake.isCrashReportingEnabled());
         setAskForCrashDescription(Shake.isAskForCrashDescription());
@@ -401,6 +403,7 @@ const useMainScreen = () => {
         networkRequestsEnabled,
         sensitiveDataRedactionEnabled,
         screenshotIncluded,
+        feedbackVideoIncluded,
         crashReportingEnabled,
         askForCrashDescription,
         crashScreenshotIncluded,
@@ -461,6 +464,11 @@ const useMainScreen = () => {
             screenshotIncluded,
             setScreenshotIncluded,
             (value) => Shake.setFeedbackScreenshotIncluded(value)
+        ),
+        toggleFeedbackVideoIncluded: toggle(
+            feedbackVideoIncluded,
+            setFeedbackVideoIncluded,
+            (value) => Shake.setFeedbackVideoIncluded(value)
         ),
         toggleCrashReporting: toggle(
             crashReportingEnabled,

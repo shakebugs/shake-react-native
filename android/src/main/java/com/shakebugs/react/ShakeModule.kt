@@ -309,6 +309,16 @@ class ShakeModule(private val reactContext: ReactApplicationContext) :
         }
     }
 
+    override fun isFeedbackVideoIncluded(): Boolean {
+        return Shake.getReportConfiguration().isFeedbackVideoIncluded
+    }
+
+    override fun setFeedbackVideoIncluded(enabled: Boolean) {
+        reactContext.runOnUiQueueThread {
+            Shake.getReportConfiguration().isFeedbackVideoIncluded = enabled
+        }
+    }
+
     override fun getShakingThreshold(): Double {
         return Shake.getReportConfiguration().shakingThreshold.toDouble()
     }

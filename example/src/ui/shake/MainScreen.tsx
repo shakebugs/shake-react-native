@@ -116,6 +116,11 @@ const MainScreen = () => {
                     title="Feedback screenshot included"
                     onValueChanged={screen.toggleScreenshotIncluded}
                 />
+                <Option
+                    enabled={screen.feedbackVideoIncluded}
+                    title="Feedback video included"
+                    onValueChanged={screen.toggleFeedbackVideoIncluded}
+                />
                 <Title style={styles.title} text="Crash reporting" />
                 <Option
                     enabled={screen.crashReportingEnabled}

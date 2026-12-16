@@ -260,6 +260,14 @@ RCT_EXPORT_MODULE()
     return [NSNumber numberWithBool:SHKShake.configuration.isFeedbackScreenshotIncluded];
 }
 
+- (void)setFeedbackVideoIncluded:(BOOL)enabled {
+    SHKShake.configuration.isFeedbackVideoIncluded = enabled;
+}
+
+- (NSNumber *)isFeedbackVideoIncluded {
+    return [NSNumber numberWithBool:SHKShake.configuration.isFeedbackVideoIncluded];
+}
+
 - (NSDictionary *)getDefaultScreen {
     SHKShowOption showOption = SHKShake.configuration.defaultShowOption;
     NSDictionary *shakeScreenDict = [self showOptionToNativeShakeScreen:showOption];
