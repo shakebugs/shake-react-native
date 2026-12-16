@@ -296,14 +296,6 @@ RCT_EXPORT_MODULE()
     return [NSNumber numberWithBool:SHKShake.configuration.setShowIntroMessage];
 }
 
-- (void)setAutoVideoRecording:(BOOL)isAutoVideoRecordingEnabled {
-    SHKShake.configuration.isAutoVideoRecordingEnabled = isAutoVideoRecordingEnabled;
-}
-
-- (NSNumber *)isAutoVideoRecording {
-    return [NSNumber numberWithBool:SHKShake.configuration.isAutoVideoRecordingEnabled];
-}
-
 - (void)setConsoleLogsEnabled:(BOOL)isConsoleLogsEnabled {
     SHKShake.configuration.isConsoleLogsEnabled = isConsoleLogsEnabled;
 }

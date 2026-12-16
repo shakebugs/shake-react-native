@@ -37,8 +37,6 @@ const useMainScreen = () => {
     const [blackBoxEnabled, setBlackBoxEnabled] = useState(false);
     const [activityHistoryEnabled, setActivityHistoryEnabled] = useState(false);
     const [userFeedbackEnabled, setUserFeedbackEnabled] = useState(false);
-    const [autoVideoRecordingEnabled, setAutoVideoRecordingEnabled] =
-        useState(false);
     const [consoleLogsEnabled, setConsoleLogsEnabled] = useState(false);
     const [networkRequestsEnabled, setNetworkRequestsEnabled] = useState(false);
     const [sensitiveDataRedactionEnabled, setSensitiveDataRedactionEnabled] =
@@ -74,7 +72,6 @@ const useMainScreen = () => {
         setButtonInvokingEnabled(Shake.isShowFloatingReportButton());
         setShakeInvokingEnabled(Shake.isInvokeShakeOnShakeDeviceEvent());
         setScreenshotInvokingEnabled(Shake.isInvokeShakeOnScreenshot());
-        setAutoVideoRecordingEnabled(Shake.isAutoVideoRecording());
         setConsoleLogsEnabled(Shake.isConsoleLogsEnabled());
         setNetworkRequestsEnabled(Shake.isNetworkRequestsEnabled());
         setSensitiveDataRedactionEnabled(
@@ -398,7 +395,6 @@ const useMainScreen = () => {
         blackBoxEnabled,
         activityHistoryEnabled,
         userFeedbackEnabled,
-        autoVideoRecordingEnabled,
         consoleLogsEnabled,
         networkRequestsEnabled,
         sensitiveDataRedactionEnabled,
@@ -439,11 +435,6 @@ const useMainScreen = () => {
             userFeedbackEnabled,
             setUserFeedbackEnabled,
             (value) => Shake.setUserFeedbackEnabled(value)
-        ),
-        toggleAutoVideoRecording: toggle(
-            autoVideoRecordingEnabled,
-            setAutoVideoRecordingEnabled,
-            (value) => Shake.setAutoVideoRecording(value)
         ),
         toggleConsoleLogs: toggle(
             consoleLogsEnabled,

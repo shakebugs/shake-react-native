@@ -11,7 +11,8 @@ const startShake = async () => {
   Shake.setShowFloatingReportButton(true);
   Shake.setNetworkRequestsEnabled(true);
   Shake.setConsoleLogsEnabled(true);
-  Shake.setAutoVideoRecording(true);
+  Shake.setFeedbackVideoIncluded(true);
+  Shake.setCrashVideoIncluded(true);
   Shake.setShowIntroMessage(true);
   Shake.setSensitiveDataRedactionEnabled(true);
   Shake.setHomeSubtitle('React Native Shake Example');

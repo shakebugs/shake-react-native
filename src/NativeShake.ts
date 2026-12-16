@@ -96,10 +96,6 @@ export interface Spec extends TurboModule {
 
   setShowIntroMessage(show: boolean): void;
 
-  isAutoVideoRecording(): boolean;
-
-  setAutoVideoRecording(enabled: boolean): void;
-
   isConsoleLogsEnabled(): boolean;
 
   setConsoleLogsEnabled(enabled: boolean): void;

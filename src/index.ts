@@ -142,7 +142,7 @@ class Shake {
   }
 
   /**
-   * Checks if the auto screen recording is attached to crash reports.
+   * Checks if the screen recording is attached to crash reports.
    *
    * @returns {boolean} true if included, otherwise false
    */
@@ -151,10 +151,10 @@ class Shake {
   }
 
   /**
-   * Sets if the auto screen recording is attached to fatal and non-fatal crash reports,
-   * JavaScript crashes included. Only has an effect while auto video recording is enabled.
-   * Has no effect on feedback, see {@link setFeedbackVideoIncluded}.
-   * ANR reports never include a video. Enabled by default.
+   * Sets if the screen is recorded and the last 15 seconds attached to fatal and non-fatal
+   * crash reports, JavaScript crashes included. The screen is recorded while this or
+   * {@link setFeedbackVideoIncluded} is enabled, and the system asks the user for permission
+   * first. Has no effect on feedback. ANR reports never include a video. Disabled by default.
    *
    * @param {boolean} enabled true if included, otherwise false
    */
@@ -385,10 +385,10 @@ class Shake {
   }
 
   /**
-   * Sets if the auto screen recording is attached to feedback.
-   * Only has an effect while auto video recording is enabled.
-   * Has no effect on crash reports, see {@link setCrashVideoIncluded}.
-   * Enabled by default.
+   * Sets if the screen is recorded and the last 15 seconds attached to feedback.
+   * The screen is recorded while this or {@link setCrashVideoIncluded} is enabled,
+   * and the system asks the user for permission first. Has no effect on crash reports.
+   * Disabled by default.
    *
    * @param {boolean} enabled true if included, otherwise false
    */
@@ -397,7 +397,7 @@ class Shake {
   }
 
   /**
-   * Checks if the auto screen recording is attached to feedback.
+   * Checks if the screen recording is attached to feedback.
    *
    * @returns {boolean} true if included, otherwise false
    */
@@ -518,21 +518,25 @@ class Shake {
   }
 
   /**
-   * Checks if auto video recording will be enabled.
+   * Checks if the screen is recorded for feedback or crash reports.
    *
-   * @returns {boolean} true if enabled, otherwise false
+   * @deprecated Use {@link isFeedbackVideoIncluded} and {@link isCrashVideoIncluded}.
+   * @returns {boolean} true if either is included, otherwise false
    */
   static isAutoVideoRecording(): boolean {
-    return shake.isAutoVideoRecording();
+    return Shake.isFeedbackVideoIncluded() || Shake.isCrashVideoIncluded();
   }
 
   /**
-   * Enables or disables auto video recording.
+   * Enables or disables the screen recording on both feedback and crash reports.
    *
+   * @deprecated Use {@link setFeedbackVideoIncluded} and {@link setCrashVideoIncluded}.
+   * This sets both of them.
    * @param {boolean} enabled true if enabled, otherwise false
    */
   static setAutoVideoRecording(enabled: boolean) {
-    shake.setAutoVideoRecording(enabled);
+    Shake.setFeedbackVideoIncluded(enabled);
+    Shake.setCrashVideoIncluded(enabled);
   }
 
   /**

@@ -102,11 +102,6 @@ const MainScreen = () => {
                     onValueChanged={screen.toggleConsoleLogs}
                 />
                 <Option
-                    enabled={screen.autoVideoRecordingEnabled}
-                    title="Screen recording"
-                    onValueChanged={screen.toggleAutoVideoRecording}
-                />
-                <Option
                     enabled={screen.sensitiveDataRedactionEnabled}
                     title="Sensitive data redaction"
                     onValueChanged={screen.toggleSensitiveDataRedaction}

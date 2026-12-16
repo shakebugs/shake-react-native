@@ -341,16 +341,6 @@ class ShakeModule(private val reactContext: ReactApplicationContext) :
         }
     }
 
-    override fun isAutoVideoRecording(): Boolean {
-        return Shake.getReportConfiguration().isAutoVideoRecording
-    }
-
-    override fun setAutoVideoRecording(videoRecordingEnabled: Boolean) {
-        reactContext.runOnUiQueueThread {
-            Shake.getReportConfiguration().isAutoVideoRecording = videoRecordingEnabled
-        }
-    }
-
     override fun isConsoleLogsEnabled(): Boolean {
         return Shake.getReportConfiguration().isConsoleLogsEnabled
     }
