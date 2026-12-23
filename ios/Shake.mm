@@ -10,9 +10,24 @@
 #import <Shake/SHKHomeActionProtocol.h>
 #import <Shake/SHKShakeReportConfiguration.h>
 #import <Shake/SHKFormItemProtocol.h>
+#import <React/RCTCallInvoker.h>
+#import <React/RCTCallInvokerModule.h>
+
+/// Shown in reports of a frozen JavaScript thread.
+static NSString *const kJavaScriptRuntime = @"JavaScript";
+
+@interface Shake () <RCTCallInvokerModule>
+
+/// Token of the JavaScript thread watched by the native SDK, see watchJavaScriptThread:.
+@property (nonatomic, strong, nullable) id javaScriptThreadWatch;
+
+@end
 
 @implementation Shake
 RCT_EXPORT_MODULE()
+
+/// Set by React Native, runs work on the JavaScript thread.
+@synthesize callInvoker = _callInvoker;
 
 - (instancetype)init
 {
@@ -105,6 +120,80 @@ RCT_EXPORT_MODULE()
 
 - (NSNumber *)isUserFeedbackEnabled {
     return [NSNumber numberWithBool:SHKShake.configuration.isUserFeedbackEnabled];
+}
+
+- (void)setCrashReportingEnabled:(BOOL)enabled {
+    SHKShake.configuration.isCrashReportingEnabled = enabled;
+}
+
+- (NSNumber *)isCrashReportingEnabled {
+    return [NSNumber numberWithBool:SHKShake.configuration.isCrashReportingEnabled];
+}
+
+- (void)setAskForCrashDescription:(BOOL)enabled {
+    SHKShake.configuration.isAskForCrashDescriptionEnabled = enabled;
+}
+
+- (NSNumber *)isAskForCrashDescription {
+    return [NSNumber numberWithBool:SHKShake.configuration.isAskForCrashDescriptionEnabled];
+}
+
+- (void)setAnrDetectionEnabled:(BOOL)enabled {
+    SHKShake.configuration.isAnrDetectionEnabled = enabled;
+}
+
+- (NSNumber *)isAnrDetectionEnabled {
+    return [NSNumber numberWithBool:SHKShake.configuration.isAnrDetectionEnabled];
+}
+
+// The JS API takes milliseconds, like Android. The iOS SDK takes seconds.
+- (void)setAnrThresholdMs:(double)thresholdMs {
+    SHKShake.configuration.anrThreshold = thresholdMs / 1000.0;
+}
+
+- (NSNumber *)getAnrThresholdMs {
+    return [NSNumber numberWithDouble:round(SHKShake.configuration.anrThreshold * 1000.0)];
+}
+
+- (void)setAnrDetectionWithDebuggerEnabled:(BOOL)enabled {
+    SHKShake.configuration.isAnrDetectionWithDebuggerEnabled = enabled;
+}
+
+- (NSNumber *)isAnrDetectionWithDebuggerEnabled {
+    return [NSNumber numberWithBool:SHKShake.configuration.isAnrDetectionWithDebuggerEnabled];
+}
+
+// Synchronous on purpose, the crash that follows can terminate the app.
+- (NSNumber *)handleExternalCrash:(JS::NativeShake::ExternalCrash &)nativeCrash {
+    NSString *type = nativeCrash.type();
+    if (type == nil) {
+        return @NO;
+    }
+
+    facebook::react::LazyVector<JS::NativeShake::ExternalCrashFrame> nativeFrames = nativeCrash.frames();
+    NSMutableArray<NSDictionary *> *frames = [NSMutableArray array];
+
+    for (int i = 0; i < nativeFrames.size(); i++) {
+        JS::NativeShake::ExternalCrashFrame frame = nativeFrames.at(i);
+        [frames addObject:@{
+            @"file": frame.file() ?: @"",
+            @"line": frame.line() ?: @"",
+            @"method": frame.method() ?: @"",
+            @"is_application": @(frame.isApplication())
+        }];
+    }
+
+    [SHKShake handleExternalCrashOfType:type
+                                message:nativeCrash.message()
+                                 frames:frames
+                          rawStackTrace:nativeCrash.rawStackTrace()
+                                  fatal:nativeCrash.fatal()
+                              clusterID:nativeCrash.clusterId()
+                   processWillTerminate:nativeCrash.processWillTerminate()
+                           binaryImages:nil
+                             threadName:nativeCrash.threadName()];
+
+    return @YES;
 }
 
 - (void)setEnableActivityHistory:(BOOL)enableActivityHistory {
@@ -318,6 +407,49 @@ RCT_EXPORT_MODULE()
 
 - (void)showNotificationsSettings {
     // Ignore
+}
+
+- (void)watchJavaScriptThread:(BOOL)isDevelopment {
+    [self stopWatchingJavaScriptThread];
+
+    std::shared_ptr<facebook::react::CallInvoker> callInvoker = _callInvoker.callInvoker;
+    if (!callInvoker) {
+        return;
+    }
+
+    /// Weak, so the native SDK holding the scheduler does not keep a torn down runtime alive.
+    std::weak_ptr<facebook::react::CallInvoker> weakCallInvoker = callInvoker;
+    void (^scheduler)(dispatch_block_t) = ^(dispatch_block_t block) {
+        /// Runs on the JavaScript thread once the work queued before it is done, so it waits
+        /// while JavaScript code is busy.
+        if (auto strongCallInvoker = weakCallInvoker.lock()) {
+            strongCallInvoker->invokeAsync([block]() { block(); });
+        }
+    };
+    NSDictionary *watch = @{
+        @"runtimeName": kJavaScriptRuntime,
+        @"scheduler": [scheduler copy],
+        @"isDevelopmentRuntime": @(isDevelopment)
+    };
+    SEL selector = sel_getUid(@"_startWatchingExternalThread:".UTF8String);
+    if ([SHKShake respondsToSelector:selector]) {
+        self.javaScriptThreadWatch = [SHKShake performSelector:selector withObject:watch];
+    }
+}
+
+- (void)stopWatchingJavaScriptThread {
+    id watch = self.javaScriptThreadWatch;
+    self.javaScriptThreadWatch = nil;
+    SEL selector = sel_getUid(@"_stopWatchingExternalThread:".UTF8String);
+    if (watch != nil && [SHKShake respondsToSelector:selector]) {
+        [SHKShake performSelector:selector withObject:watch];
+    }
+}
+
+/// The JavaScript thread of this module is torn down, on a reload for example.
+- (void)invalidate {
+    [super invalidate];
+    [self stopWatchingJavaScriptThread];
 }
 
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:

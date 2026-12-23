@@ -6,6 +6,7 @@ import ShakeScreen from './models/ShakeScreen';
 import NetworkTracker from './modules/NetworkTracker';
 import NotificationTracker from './modules/NotificationTracker';
 import MessagesTracker from './modules/MessagesTracker';
+import CrashTracker from './modules/CrashTracker';
 import NotificationEvent from './models/NotificationEvent';
 import NetworkRequest from './models/NetworkRequest';
 import NetworkRequestBuilder from './builders/NetworkRequestBuilder';
@@ -28,7 +29,6 @@ import ChatNotification from './models/ChatNotification';
 import { mapToShakeScreen } from './utils/Mappers';
 import HomeActionsTracker from './modules/HomeActionsTracker';
 import ShakeCallbacks from './modules/ShakeCallbacks';
-import type * as React from 'react';
 
 const shake = require('./NativeShake').default;
 
@@ -41,6 +41,7 @@ class Shake {
   static messagesTracker = new MessagesTracker(shake);
   static homeActionsTracker = new HomeActionsTracker();
   static shakeCallbacks = new ShakeCallbacks();
+  static crashTracker = new CrashTracker(shake);
 
   /**
    * Starts Shake SDK.
@@ -49,6 +50,8 @@ class Shake {
    */
   static async start(apiKey: string) {
     await shake.start(apiKey);
+    shake.watchJavaScriptThread(__DEV__);
+    this.crashTracker.install();
     this.notificationTracker.setEnabled(true);
     this.homeActionsTracker.setEnabled(true);
     this.shakeCallbacks.startListening();
@@ -79,6 +82,116 @@ class Shake {
    */
   static setUserFeedbackEnabled(enabled: boolean) {
     shake.setUserFeedbackEnabled(enabled);
+  }
+
+  /**
+   * Checks if crash reporting is enabled.
+   *
+   * @returns {boolean} true if enabled, otherwise false
+   */
+  static isCrashReportingEnabled(): boolean {
+    return shake.isCrashReportingEnabled();
+  }
+
+  /**
+   * Enables or disables crash reporting.
+   *
+   * @param {boolean} enabled true if enabled, otherwise false
+   */
+  static setCrashReportingEnabled(enabled: boolean) {
+    shake.setCrashReportingEnabled(enabled);
+  }
+
+  /**
+   * Checks if user is asked to describe a crash.
+   *
+   * @returns {boolean} true if enabled, otherwise false
+   */
+  static isAskForCrashDescription(): boolean {
+    return shake.isAskForCrashDescription();
+  }
+
+  /**
+   * Enables or disables asking the user to describe a crash.
+   *
+   * @param {boolean} enabled true if enabled, otherwise false
+   */
+  static setAskForCrashDescription(enabled: boolean) {
+    shake.setAskForCrashDescription(enabled);
+  }
+
+  /**
+   * Checks if app freezes are reported: ANRs on Android and app hangs on iOS.
+   *
+   * @returns {boolean} true if enabled, otherwise false
+   */
+  static isAnrDetectionEnabled(): boolean {
+    return shake.isAnrDetectionEnabled();
+  }
+
+  /**
+   * Enables or disables reporting app freezes: ANRs on Android and app hangs on iOS.
+   * A freeze is the app's main thread or its JavaScript thread not responding for longer than
+   * the threshold. Enabled by default and independent from crash reporting.
+   *
+   * @param {boolean} enabled true if enabled, otherwise false
+   */
+  static setAnrDetectionEnabled(enabled: boolean) {
+    shake.setAnrDetectionEnabled(enabled);
+  }
+
+  /**
+   * Returns how long the app's main thread or JavaScript thread must not respond to be reported
+   * as a freeze.
+   *
+   * @returns {number} the threshold in milliseconds
+   */
+  static getAnrThresholdMs(): number {
+    return shake.getAnrThresholdMs();
+  }
+
+  /**
+   * Sets how long the app's main thread or JavaScript thread must not respond to be reported
+   * as a freeze. The default is 5000, the smallest value is 1000.
+   *
+   * @param {number} thresholdMs the threshold in milliseconds
+   */
+  static setAnrThresholdMs(thresholdMs: number) {
+    shake.setAnrThresholdMs(thresholdMs);
+  }
+
+  /**
+   * Checks if app freezes are reported also while a native debugger is attached.
+   *
+   * @returns {boolean} true if enabled, otherwise false
+   */
+  static isAnrDetectionWithDebuggerEnabled(): boolean {
+    return shake.isAnrDetectionWithDebuggerEnabled();
+  }
+
+  /**
+   * Enables or disables reporting app freezes also while a native debugger is attached.
+   * Disabled by default, because a breakpoint pauses the main thread and looks exactly like
+   * a freeze. Enable it to test freeze reports while debugging, and expect a report for every
+   * pause longer than the threshold. Crash detection stays off on iOS while a debugger is attached.
+   * In a development build (`__DEV__`), freezes of the JavaScript thread are reported only with this
+   * enabled too, because the JavaScript debugger can pause that thread at a breakpoint.
+   *
+   * @param {boolean} enabled true if enabled, otherwise false
+   */
+  static setAnrDetectionWithDebuggerEnabled(enabled: boolean) {
+    shake.setAnrDetectionWithDebuggerEnabled(enabled);
+  }
+
+  /**
+   * Reports an error that was handled, as a non fatal crash.
+   * Uncaught errors are reported automatically.
+   *
+   * @param {unknown} error caught error
+   * @param {string | null} clusterId groups crashes on the dashboard
+   */
+  static handleError(error: unknown, clusterId: string | null = null) {
+    this.crashTracker.reportNonFatal(error, clusterId);
   }
 
   /**
@@ -457,13 +570,9 @@ class Shake {
    * @param {React.MutableRefObject} viewRef view reference
    */
   static addPrivateView(
-    viewRef:
-      | null
-      | number
-      | React.Component<any, any>
-      | React.ComponentClass<any>
+    viewRef: Parameters<typeof findNodeHandle>[0] | null
   ) {
-    const nativeTag: null | number = findNodeHandle(viewRef);
+    const nativeTag = findNodeHandle(viewRef);
     if (nativeTag != null) {
       shake.addPrivateView(nativeTag);
     }
@@ -475,13 +584,9 @@ class Shake {
    * @param {React.MutableRefObject} viewRef view reference
    */
   static removePrivateView(
-    viewRef:
-      | null
-      | number
-      | React.Component<any, any>
-      | React.ComponentClass<any>
+    viewRef: Parameters<typeof findNodeHandle>[0] | null
   ) {
-    const nativeTag: null | number = findNodeHandle(viewRef);
+    const nativeTag = findNodeHandle(viewRef);
     if (nativeTag != null) {
       shake.removePrivateView(nativeTag);
     }

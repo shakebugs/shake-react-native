@@ -25,6 +25,7 @@ const startShake = async () => {
   Shake.setShakeSubmitListener((type, fields) => {
     console.log('Shake submitted!');
   });
+  Shake.setAskForCrashDescription(true);
 
   const apiKey =
     Platform.OS === 'ios'

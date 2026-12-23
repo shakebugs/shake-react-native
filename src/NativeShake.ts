@@ -40,6 +40,34 @@ export interface Spec extends TurboModule {
 
   setInvokeShakeOnScreenshot(enabled: boolean): void;
 
+  isCrashReportingEnabled(): boolean;
+
+  setCrashReportingEnabled(enabled: boolean): void;
+
+  isAskForCrashDescription(): boolean;
+
+  setAskForCrashDescription(enabled: boolean): void;
+
+  isAnrDetectionEnabled(): boolean;
+
+  setAnrDetectionEnabled(enabled: boolean): void;
+
+  getAnrThresholdMs(): number;
+
+  setAnrThresholdMs(thresholdMs: number): void;
+
+  isAnrDetectionWithDebuggerEnabled(): boolean;
+
+  setAnrDetectionWithDebuggerEnabled(enabled: boolean): void;
+
+  // Has the native SDK watch the JavaScript thread for freezes too. In a development
+  // build breakpoints pause the thread, which the native SDK can not tell apart from a freeze.
+  watchJavaScriptThread(isDevelopment: boolean): void;
+
+  // Returns a value on purpose, a method without one runs asynchronously and
+  // would lose the race against the crash that terminates the app.
+  handleExternalCrash(crash: ExternalCrash): boolean;
+
   getDefaultScreen(): ShakeScreen;
 
   setDefaultScreen(shakeScreen: ShakeScreen): void;
@@ -196,6 +224,24 @@ interface ShakeReportConfiguration {
   screenshot: boolean;
   video: boolean;
   showReportSentMessage: boolean;
+}
+
+interface ExternalCrashFrame {
+  file: string;
+  line: string;
+  method: string;
+  isApplication: boolean;
+}
+
+interface ExternalCrash {
+  type: string;
+  message: string;
+  frames: ExternalCrashFrame[];
+  rawStackTrace: string | null;
+  fatal: boolean;
+  clusterId: string | null;
+  processWillTerminate: boolean;
+  threadName: string | null;
 }
 
 interface NetworkRequest {

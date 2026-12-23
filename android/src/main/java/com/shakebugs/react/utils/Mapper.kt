@@ -33,6 +33,8 @@ import com.shakebugs.shake.form.ShakeTextInput
 import com.shakebugs.shake.form.ShakeTitle
 import com.shakebugs.shake.internal.domain.models.NetworkRequest
 import com.shakebugs.shake.internal.domain.models.NotificationEvent
+import com.shakebugs.shake.report.ExternalCrash
+import com.shakebugs.shake.report.ExternalCrashFrame
 import com.shakebugs.shake.report.ShakeFile
 import com.shakebugs.shake.theme.ShakeTheme
 
@@ -520,6 +522,43 @@ class Mapper(private val context: Context) {
             return networkRequest
         } catch (e: Exception) {
             Logger.e("Failed to parse network request.", e)
+        }
+
+        return null
+    }
+
+    fun mapToExternalCrash(data: ReadableMap): ExternalCrash? {
+        try {
+            val frames = ArrayList<ExternalCrashFrame>()
+
+            val framesArray: ReadableArray? = data.getArray("frames")
+            if (framesArray != null) {
+                for (i in 0 until framesArray.size()) {
+                    val frame: ReadableMap = framesArray.getMap(i) ?: continue
+                    frames.add(
+                        ExternalCrashFrame(
+                            frame.getString("file"),
+                            frame.getString("line"),
+                            frame.getString("method"),
+                            frame.getBoolean("isApplication")
+                        )
+                    )
+                }
+            }
+
+            return ExternalCrash(
+                data.getString("type") ?: "",
+                data.getString("message"),
+                frames,
+                data.getString("rawStackTrace"),
+                data.getBoolean("fatal"),
+                data.getString("clusterId"),
+                data.getBoolean("processWillTerminate"),
+                null,
+                data.getString("threadName")
+            )
+        } catch (e: Exception) {
+            Logger.e("Failed to parse external crash.", e)
         }
 
         return null

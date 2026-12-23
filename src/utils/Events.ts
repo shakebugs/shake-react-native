@@ -1,11 +1,11 @@
 import {
   TurboModuleRegistry,
   NativeEventEmitter,
-  type TurboModule,
-  type NativeModule,
 } from 'react-native';
 
-const shake: TurboModule | null = TurboModuleRegistry.get('Shake');
+type NativeModule = ConstructorParameters<typeof NativeEventEmitter>[0];
+
+const shake = TurboModuleRegistry.get('Shake');
 const eventEmitter = new NativeEventEmitter(shake as NativeModule);
 
 // Events constants
