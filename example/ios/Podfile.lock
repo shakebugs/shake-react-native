@@ -37,31 +37,31 @@ PODS:
     - ReactNativeDependencies
   - glog (0.3.5):
     - ReactNativeDependencies
-  - GoogleDataTransport (10.1.0):
+  - GoogleDataTransport (10.1.1):
     - nanopb (~> 3.30910.0)
     - PromisesObjC (~> 2.4)
-  - GoogleUtilities/AppDelegateSwizzler (8.1.1):
+  - GoogleUtilities/AppDelegateSwizzler (8.1.5):
     - GoogleUtilities/Environment
     - GoogleUtilities/Logger
     - GoogleUtilities/Network
     - GoogleUtilities/Privacy
-  - GoogleUtilities/Environment (8.1.1):
+  - GoogleUtilities/Environment (8.1.5):
     - GoogleUtilities/Privacy
-  - GoogleUtilities/Logger (8.1.1):
+  - GoogleUtilities/Logger (8.1.5):
     - GoogleUtilities/Environment
     - GoogleUtilities/Privacy
-  - GoogleUtilities/Network (8.1.1):
+  - GoogleUtilities/Network (8.1.5):
     - GoogleUtilities/Logger
     - "GoogleUtilities/NSData+zlib"
     - GoogleUtilities/Privacy
     - GoogleUtilities/Reachability
-  - "GoogleUtilities/NSData+zlib (8.1.1)":
+  - "GoogleUtilities/NSData+zlib (8.1.5)":
     - GoogleUtilities/Privacy
-  - GoogleUtilities/Privacy (8.1.1)
-  - GoogleUtilities/Reachability (8.1.1):
+  - GoogleUtilities/Privacy (8.1.5)
+  - GoogleUtilities/Reachability (8.1.5):
     - GoogleUtilities/Logger
     - GoogleUtilities/Privacy
-  - GoogleUtilities/UserDefaults (8.1.1):
+  - GoogleUtilities/UserDefaults (8.1.5):
     - GoogleUtilities/Logger
     - GoogleUtilities/Privacy
   - hermes-engine (260318099.0.4):
@@ -2108,7 +2108,7 @@ PODS:
     - Yoga
   - RNFS (2.20.0):
     - React-Core
-  - Shake-Staging (18.2.0-rc.1668)
+  - Shake-Staging (18.2.0-rc.1676)
   - SocketRocket (0.7.1):
     - ReactNativeDependencies
   - Yoga (0.0.0)
@@ -2423,8 +2423,8 @@ SPEC CHECKSUMS:
   FirebaseMessaging: 40017d7bc8457ee295b0f41d480a80fdabc9994e
   fmt: ba0886e864ebb21d14c98b2e12e164b8002f5b93
   glog: 3cf7cb46f743c4bc758ae3e6d9c15bd1b4cfd6d4
-  GoogleDataTransport: aae35b7ea0c09004c3797d53c8c41f66f219d6a7
-  GoogleUtilities: 4f2618a4a1e762a1ee134a1e2323bba9843e06da
+  GoogleDataTransport: a24e58982ab3ba2f64d79613e027fe7f57e88539
+  GoogleUtilities: 7dc09b3fa9ecb5c2298b952313d14628b61b9da3
   hermes-engine: a1158910bb7e300b9e3d2f1e2d433f817ec1a4b5
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
@@ -2511,10 +2511,10 @@ SPEC CHECKSUMS:
   RNFBApp: 4ff056ec7841a211f10ea8b6ace36e8d322250b7
   RNFBMessaging: 6e3c50dc5aff5f20cd40c16f38a9e77249f46336
   RNFS: 89de7d7f4c0f6bafa05343c578f61118c8282ed8
-  Shake-Staging: 01bc3344721965ba6d2ea003bd85b424c1fda357
+  Shake-Staging: a9ce6f53cc15ffb1858299a6ce6abd4259f977e7
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
   Yoga: cc77b509c6e01e07a4ab976e2afd495c01cc2c1d
 
-PODFILE CHECKSUM: 7eb92cdf5318543c643caf9187a8b9a29df53015
+PODFILE CHECKSUM: fc70fe5d43938bcfc9de5b7880fbb0b3c9b0aef5
 
 COCOAPODS: 1.15.2

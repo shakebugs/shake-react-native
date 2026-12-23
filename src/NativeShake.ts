@@ -48,6 +48,22 @@ export interface Spec extends TurboModule {
 
   setAskForCrashDescription(enabled: boolean): void;
 
+  isAnrDetectionEnabled(): boolean;
+
+  setAnrDetectionEnabled(enabled: boolean): void;
+
+  getAnrThresholdMs(): number;
+
+  setAnrThresholdMs(thresholdMs: number): void;
+
+  isAnrDetectionWithDebuggerEnabled(): boolean;
+
+  setAnrDetectionWithDebuggerEnabled(enabled: boolean): void;
+
+  // Has the native SDK watch the JavaScript thread for freezes too. In a development
+  // build breakpoints pause the thread, which the native SDK can not tell apart from a freeze.
+  watchJavaScriptThread(isDevelopment: boolean): void;
+
   // Returns a value on purpose, a method without one runs asynchronously and
   // would lose the race against the crash that terminates the app.
   handleExternalCrash(crash: ExternalCrash): boolean;

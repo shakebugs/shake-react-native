@@ -10,6 +10,7 @@ React Native plugin for [bug reporting](https://www.shakebugs.com).
 |:-----------------:|:-----------:|
 | Bug reporting   |     ✅     |
 | Crash reporting |     ✅     |
+| App hangs       |     ✅     |
 | Users           |     ✅     |
 
 ## Requirements

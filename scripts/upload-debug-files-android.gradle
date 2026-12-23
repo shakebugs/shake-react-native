@@ -1,0 +1,97 @@
+// Uploads the debug files of your Android app to Shake after every build that creates them, after its package, bundle
+// or assemble task: the JavaScript source map and the R8 mapping file, if the build created them.
+//
+// Add this line at the end of android/app/build.gradle:
+//
+//   apply from: "../../node_modules/@shakebugs/react-native-shake/scripts/upload-debug-files-android.gradle"
+//
+// The upload needs the api key of your Android app in the SHAKE_API_KEY_ANDROID (or SHAKE_API_KEY) environment
+// variable. Without it the task does nothing. A failed upload only prints a message, set SHAKE_FAIL_BUILD_ON_ERROR=1
+// to fail the build instead.
+// Other environment variables: SHAKE_APP_ID_ANDROID (default: the application id of the variant), SHAKE_ENDPOINT_URL,
+// NODE_BINARY.
+//
+// The task gives the files, the application id and the version of the variant to `upload-symbols.js` of this package,
+// the same command that you can run by hand (`npx shake-upload-symbols`).
+
+import org.gradle.api.tasks.StopExecutionException
+
+def shakeSdkDir = buildscript.sourceFile?.parentFile?.parentFile
+// The environment variable, or `ext.shakeFailBuildOnError = true` set before the apply line.
+def shakeFailBuildOnError = ['1', 'true'].contains(System.getenv('SHAKE_FAIL_BUILD_ON_ERROR')) ||
+        (project.ext.has('shakeFailBuildOnError') && project.ext.shakeFailBuildOnError.toString() == 'true')
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def variantName = variant.name
+        def taskSuffix = variantName.substring(0, 1).toUpperCase() + variantName.substring(1)
+        def variantAppId = variant.applicationId
+        def variantOutput = variant.outputs.isEmpty() ? null : variant.outputs.first()
+        def isDebugType = variant.buildType?.startsWith('debug')
+        // Only a variant that runs R8 writes a mapping file. Without this check an old mapping.txt, left in the build
+        // directory from a time R8 was on, would be uploaded with every build under the current version.
+        def runsR8 = variant.minifyEnabled
+
+        def upload = tasks.register("shakeUploadDebugFiles${taskSuffix}", Exec) {
+            group = 'shake'
+            description = "Uploads the source map and the R8 mapping of ${variantName} to Shake."
+            ignoreExitValue = !shakeFailBuildOnError
+            workingDir = rootProject.projectDir.parentFile
+            doFirst {
+                // The source map the React Native Gradle plugin wrote for this variant. Debug builds have one only if
+                // they bundle the JavaScript (`debuggableVariants` of the react block does not list them).
+                def bundleTask = project.tasks.findByName("createBundle${taskSuffix}JsAndAssets")
+                def sourceMap = bundleTask == null ? null :
+                        new File(bundleTask.jsSourceMapsDir.get().asFile, bundleTask.bundleAssetName.get() + '.map')
+                // The R8 mapping, where the Android Gradle plugin writes it, if R8 runs for this variant.
+                def mapping = new File(project.layout.buildDirectory.get().asFile, "outputs/mapping/${variantName}/mapping.txt")
+                def hasMapping = runsR8 && mapping.exists()
+                def hasSourceMap = sourceMap != null && sourceMap.exists()
+                if (!hasSourceMap && !hasMapping) {
+                    def message = "SHAKE_SCRIPT: no source map or mapping file found for ${variantName}, debug files are not uploaded."
+                    if (isDebugType) logger.info(message) else logger.warn(message)
+                    throw new StopExecutionException()
+                }
+
+                def apiKey = System.getenv('SHAKE_API_KEY_ANDROID') ?: System.getenv('SHAKE_API_KEY')
+                if (!apiKey) {
+                    def message = 'SHAKE_SCRIPT: no api key (SHAKE_API_KEY_ANDROID or SHAKE_API_KEY), debug files are not uploaded.'
+                    if (isDebugType) logger.info(message) else logger.warn(message)
+                    throw new StopExecutionException()
+                }
+
+                def node = System.getenv('NODE_BINARY') ?: 'node'
+                def uploader = shakeSdkDir == null ? null : new File(shakeSdkDir, 'bin/upload-symbols.js')
+                if (uploader == null || !uploader.exists()) {
+                    logger.warn('SHAKE_SCRIPT: bin/upload-symbols.js of @shakebugs/react-native-shake was not found, debug files are not uploaded.')
+                    throw new StopExecutionException()
+                }
+
+                // The version of this build.
+                def versionName = variantOutput?.versionName?.getOrNull()
+                def versionCode = variantOutput?.versionCode?.getOrNull()
+                if (!versionName || versionCode == null) {
+                    logger.warn("SHAKE_SCRIPT: the version of ${variantName} is not known, debug files are not uploaded.")
+                    throw new StopExecutionException()
+                }
+
+                def appId = System.getenv('SHAKE_APP_ID_ANDROID') ?: variantAppId.get()
+
+                def args = [uploader.absolutePath, '--os', 'android',
+                            '--app-id', appId,
+                            '--version-name', versionName.toString(), '--version-code', versionCode.toString()]
+                if (hasSourceMap) args += ['--sourcemap', sourceMap.absolutePath]
+                if (hasMapping) args += ['--mapping', mapping.absolutePath]
+                if (System.getenv('SHAKE_ENDPOINT_URL')) args += ['--endpoint-url', System.getenv('SHAKE_ENDPOINT_URL')]
+                environment('SHAKE_API_KEY', apiKey)
+                commandLine([node] + args)
+            }
+        }
+        // package covers installing from the IDE, assemble and bundle cover the command line.
+        tasks.matching {
+            it.name == "assemble${taskSuffix}" || it.name == "package${taskSuffix}" || it.name == "bundle${taskSuffix}"
+        }.configureEach {
+            finalizedBy(upload)
+        }
+    }
+}

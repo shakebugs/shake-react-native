@@ -140,3 +140,6 @@ dependencies {
         implementation jscFlavor
     }
 }
+
+// Uploads the source map and the native debug files of release builds to Shake (needs SHAKE_API_KEY_ANDROID).
+apply from: "../../../scripts/upload-debug-files-android.gradle"

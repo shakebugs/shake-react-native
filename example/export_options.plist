@@ -8,11 +8,11 @@
         <string>enterprise</string>
         <key>provisioningProfiles</key>
         <dict>
-            <key>com.shakebugs.react.example.pr</key>
+            <key>com.shakebugs.rn.example.pr</key>
             <string>Shake React Native Example PR</string>
-            <key>com.shakebugs.react.example.rc</key>
+            <key>com.shakebugs.rn.example.rc</key>
             <string>Shake React Native Example RC</string>
-            <key>com.shakebugs.react.example</key>
+            <key>com.shakebugs.rn.example</key>
             <string>Shake React Native Example</string>
         </dict>
     </dict>

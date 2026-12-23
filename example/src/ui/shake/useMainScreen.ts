@@ -1,5 +1,5 @@
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import type { View } from 'react-native';
+import { NativeModules, Platform, type View } from 'react-native';
 import Shake, {
     LogLevel,
     NetworkRequestBuilder,
@@ -46,6 +46,12 @@ const useMainScreen = () => {
     const [screenshotIncluded, setScreenshotIncluded] = useState(false);
     const [crashReportingEnabled, setCrashReportingEnabled] = useState(false);
     const [askForCrashDescription, setAskForCrashDescription] = useState(false);
+    const [anrDetectionEnabled, setAnrDetectionEnabled] = useState(false);
+    const [
+        anrDetectionWithDebuggerEnabled,
+        setAnrDetectionWithDebuggerEnabled,
+    ] = useState(false);
+    const [shortAnrThreshold, setShortAnrThreshold] = useState(false);
     const [crashOnRender, setCrashOnRender] = useState(false);
 
     const privateView = useRef<ComponentRef<typeof View>>(null);
@@ -74,6 +80,11 @@ const useMainScreen = () => {
         setUserFeedbackEnabled(Shake.isUserFeedbackEnabled());
         setCrashReportingEnabled(Shake.isCrashReportingEnabled());
         setAskForCrashDescription(Shake.isAskForCrashDescription());
+        setAnrDetectionEnabled(Shake.isAnrDetectionEnabled());
+        setAnrDetectionWithDebuggerEnabled(
+            Shake.isAnrDetectionWithDebuggerEnabled()
+        );
+        setShortAnrThreshold(Shake.getAnrThresholdMs() < 5000);
     };
 
     // Applies the flipped value to Shake and mirrors it in local state.
@@ -334,6 +345,37 @@ const useMainScreen = () => {
         setCrashOnRender(true);
     };
 
+    // Blocks the JavaScript thread. React Native runs JavaScript on a thread of its own, so the
+    // main thread keeps running, but taps are not handled. Shake watches the JavaScript thread
+    // too and reports it as an ANR (app hang on iOS) once it is longer than the threshold. In a
+    // debug build only with "ANR detection with debugger" on, since breakpoints pause it too.
+    const blockJavaScript = (seconds: number) => {
+        const end = Date.now() + seconds * 1000;
+        while (Date.now() < end) {
+            // Busy wait.
+        }
+    };
+
+    // Blocks the main thread from native code, see ShakeExampleNative in the example app. Reported as
+    // an ANR on Android and an app hang on iOS once it is longer than the threshold.
+    const blockMainThread = (seconds: number) => {
+        NativeModules.ShakeExampleNative?.blockMainThread(seconds);
+    };
+
+    // Native crashes, thrown by ShakeExampleNative in the example app outside the JavaScript code.
+    const crashNativeOnMainThread = () => {
+        NativeModules.ShakeExampleNative?.crashOnMainThread();
+    };
+
+    const crashNativeOnBackgroundThread = () => {
+        NativeModules.ShakeExampleNative?.crashOnBackgroundThread();
+    };
+
+    // iOS only: the Android SDK does not report crashes of C or C++ code.
+    const crashNativeWithSignal = () => {
+        NativeModules.ShakeExampleNative?.crashWithSignal();
+    };
+
     const rejectPromise = () => {
         // Not reported: React Native ignores unhandled promise rejections in a release build.
         Promise.reject(new Error('Unhandled promise rejection'));
@@ -356,6 +398,9 @@ const useMainScreen = () => {
         screenshotIncluded,
         crashReportingEnabled,
         askForCrashDescription,
+        anrDetectionEnabled,
+        anrDetectionWithDebuggerEnabled,
+        shortAnrThreshold,
 
         toggleShakeInvoking: toggle(
             shakeInvokingEnabled,
@@ -420,6 +465,21 @@ const useMainScreen = () => {
             setAskForCrashDescription,
             (value) => Shake.setAskForCrashDescription(value)
         ),
+        toggleAnrDetection: toggle(
+            anrDetectionEnabled,
+            setAnrDetectionEnabled,
+            (value) => Shake.setAnrDetectionEnabled(value)
+        ),
+        toggleAnrDetectionWithDebugger: toggle(
+            anrDetectionWithDebuggerEnabled,
+            setAnrDetectionWithDebuggerEnabled,
+            (value) => Shake.setAnrDetectionWithDebuggerEnabled(value)
+        ),
+        toggleShortAnrThreshold: toggle(
+            shortAnrThreshold,
+            setShortAnrThreshold,
+            (value) => Shake.setAnrThresholdMs(value ? 2000 : 5000)
+        ),
 
         showHome,
         showNew,
@@ -440,6 +500,12 @@ const useMainScreen = () => {
         throwInEventHandler,
         throwWhileRendering,
         rejectPromise,
+        crashNativeOnMainThread,
+        crashNativeOnBackgroundThread,
+        crashNativeWithSignal,
+        canCrashNativeWithSignal: Platform.OS === 'ios',
+        blockMainThread,
+        blockJavaScript,
         showNotificationsSettings,
         postNotification,
         insertNotificationEvent,

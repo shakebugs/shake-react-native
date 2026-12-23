@@ -128,20 +128,65 @@ const MainScreen = () => {
                     onValueChanged={screen.toggleAskForCrashDescription}
                 />
                 <Button
-                    text="Handle error (non fatal)"
+                    text="JS: handle error (non fatal)"
                     onPress={screen.handleError}
                 />
                 <Button
-                    text="Throw in event handler (fatal)"
+                    text="JS: throw in event handler (fatal)"
                     onPress={screen.throwInEventHandler}
                 />
                 <Button
-                    text="Throw while rendering (fatal)"
+                    text="JS: throw while rendering (fatal)"
                     onPress={screen.throwWhileRendering}
                 />
                 <Button
-                    text="Unhandled promise rejection (not reported)"
+                    text="JS: unhandled promise rejection (not reported)"
                     onPress={screen.rejectPromise}
+                />
+                <Button
+                    text="Native: exception on main thread (fatal)"
+                    onPress={screen.crashNativeOnMainThread}
+                />
+                <Button
+                    text="Native: exception on background thread (fatal)"
+                    onPress={screen.crashNativeOnBackgroundThread}
+                />
+                {screen.canCrashNativeWithSignal && (
+                    <Button
+                        text="Native: signal, bad memory access (fatal)"
+                        onPress={screen.crashNativeWithSignal}
+                    />
+                )}
+                <Option
+                    enabled={screen.anrDetectionEnabled}
+                    title="ANR detection enabled"
+                    onValueChanged={screen.toggleAnrDetection}
+                />
+                <Option
+                    enabled={screen.anrDetectionWithDebuggerEnabled}
+                    title="ANR detection with debugger"
+                    onValueChanged={screen.toggleAnrDetectionWithDebugger}
+                />
+                <Option
+                    enabled={screen.shortAnrThreshold}
+                    title="Short ANR threshold (2 s)"
+                    onValueChanged={screen.toggleShortAnrThreshold}
+                />
+                <Button
+                    text="Block JavaScript for 3 s"
+                    onPress={() => screen.blockJavaScript(3)}
+                />
+                <Button
+                    text="Block JavaScript for 8 s (ANR)"
+                    onPress={() => screen.blockJavaScript(8)}
+                />
+                <Button
+                    text="Block main thread for 3 s"
+                    onPress={() => screen.blockMainThread(3)}
+                />
+                <Button
+                    text="Block main thread for 8 s (ANR)"
+                    onPress={() => screen.blockMainThread(8)}
                 />
                 {screen.crashOnRender && <CrashOnRender />}
                 <Title style={styles.title} text="Notifications" />
