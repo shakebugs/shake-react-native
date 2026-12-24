@@ -17,9 +17,9 @@ React Native plugin for [bug reporting](https://www.shakebugs.com).
 
 | Platform     | Version |
 |:--------------:|:---------:|
-| React Native |   0.56  |
+| React Native |   0.71  |
 | Android      |   5.0   |
-| iOS          |   12.0  |
+| iOS          |   15.0  |
 
 *Since 17.1.0 version, Shake RN SDK is using RN new architecture.
 If your app is running on old architecture you should use Shake RN SDK 17.0.x.
