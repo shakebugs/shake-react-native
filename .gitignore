@@ -93,3 +93,6 @@ GoogleService-Info.plist
 # Build
 main.jsbundle
 index.android.bundle
+
+# Shake iOS SDK downloaded by react-native-shake.podspec during pod install
+shake-ios-framework/

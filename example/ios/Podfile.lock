@@ -1647,7 +1647,6 @@ PODS:
     - ReactCodegen
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
-    - Shake-Staging (~> 18.2.0-rc)
     - Yoga
   - React-NativeModulesApple (0.88.0):
     - hermes-engine
@@ -2108,7 +2107,6 @@ PODS:
     - Yoga
   - RNFS (2.20.0):
     - React-Core
-  - Shake-Staging (18.2.0-rc.1676)
   - SocketRocket (0.7.1):
     - ReactNativeDependencies
   - Yoga (0.0.0)
@@ -2209,8 +2207,6 @@ DEPENDENCIES:
   - Yoga (from `../node_modules/react-native/ReactCommon/yoga`)
 
 SPEC REPOS:
-  "git@github.com:shakebugs/Specs.git":
-    - Shake-Staging
   https://github.com/CocoaPods/Specs.git:
     - Firebase
     - FirebaseCore
@@ -2468,7 +2464,7 @@ SPEC CHECKSUMS:
   React-microtasksnativemodule: 1efa172facbfd709d342dbc9e049db0a95be8035
   React-mutationobservernativemodule: 2ac0eccd0d99503f49289dbf676462b560daad5a
   react-native-safe-area-context: 9843fb0a364149ef83c05469b1116506accf3cd9
-  react-native-shake: b7fc67db38de7c47df7fccfd540ef4eddcceb911
+  react-native-shake: 6d518b37f2a4b00b4af64c1e7a7c7ef0373eb623
   React-NativeModulesApple: 59358fcbe156dd17a0214e9a29a758662b3e7ee6
   React-networking: f0a90c91db061433ce9f4c624ec681b1b55d755b
   React-oscompat: 6052e6296ca28b72e6dd3ec1cecb7a4bbfc7d22f
@@ -2511,10 +2507,9 @@ SPEC CHECKSUMS:
   RNFBApp: 4ff056ec7841a211f10ea8b6ace36e8d322250b7
   RNFBMessaging: 6e3c50dc5aff5f20cd40c16f38a9e77249f46336
   RNFS: 89de7d7f4c0f6bafa05343c578f61118c8282ed8
-  Shake-Staging: a9ce6f53cc15ffb1858299a6ce6abd4259f977e7
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
   Yoga: cc77b509c6e01e07a4ab976e2afd495c01cc2c1d
 
-PODFILE CHECKSUM: fc70fe5d43938bcfc9de5b7880fbb0b3c9b0aef5
+PODFILE CHECKSUM: 5c8959578e43f318209bed7332625d9ff6cd630e
 
-COCOAPODS: 1.15.2
+COCOAPODS: 1.17.0

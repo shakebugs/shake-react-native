@@ -1,4 +1,3 @@
-source 'git@github.com:shakebugs/Specs.git'
 source 'https://github.com/CocoaPods/Specs.git'
 
 ENV['RCT_NEW_ARCH_ENABLED'] = '1'
